@@ -102,7 +102,7 @@ interface ProjectState {
   selectAllRefs: (on: boolean) => Promise<void>;
 
   ensureSections: () => Promise<void>;
-  generateSection: (code: string, overwrite?: boolean, extend?: boolean) => Promise<void>;
+  generateSection: (code: string, overwrite?: boolean, extend?: boolean, append?: boolean) => Promise<void>;
   editSection: (code: string, content: string) => void;
   persistSection: (code: string) => Promise<void>;
 
@@ -232,11 +232,26 @@ export const useProject = create<ProjectState>()(
             p.id,
             query,
             p.form.domain,
-            recentOnly ? new Date().getFullYear() - 4 : undefined
+            recentOnly ? new Date().getFullYear() - 4 : undefined,
+            p.sourceMode === "EXISTING" ? "results" : undefined
           );
           // Rujukan yang sudah dipilih tidak boleh hilang dari daftar saat pencarian diulang.
           const keep = p.references.filter((r) => p.selectedRefIds.includes(r.id) && !refs.some((n) => n.id === r.id));
           patch(() => ({ references: [...refs, ...keep] }));
+          if (p.sourceMode === "EXISTING") {
+            // Mode lanjut: rujukan pembanding Bab IV-V yang baru ditemukan langsung dipilih (maks. 15; pilihan lama tetap), bisa dicentang ulang.
+            const fresh = refs.filter((r) => !p.references.some((o) => o.id === r.id)).map((r) => r.id);
+            const next = [...p.selectedRefIds, ...fresh].slice(0, MAX_REFS);
+            if (next.length !== p.selectedRefIds.length) {
+              patch(() => ({ selectedRefIds: next }));
+              try {
+                await api.setSelectedRefs(p.id, next);
+              } catch (e) {
+                patch(() => ({ selectedRefIds: p.selectedRefIds }));
+                throw e;
+              }
+            }
+          }
           return errors;
         },
 
@@ -311,12 +326,14 @@ export const useProject = create<ProjectState>()(
           patch(() => ({ sections }));
         },
 
-        generateSection: async (code, overwrite = false, extend = false) => {
+        generateSection: async (code, overwrite = false, extend = false, append = false) => {
           const p = current();
-          const r = await api.generateSection(p.id, code, overwrite, extend);
+          const r = await api.generateSection(p.id, code, overwrite, extend, append);
           patch((cur) => ({
             sections: cur.sections.map((s) =>
-              s.sectionCode === code ? { ...s, content: r.content, citations: r.citations, provider: r.provider, origin: "GENERATED" } : s
+              s.sectionCode === code
+                ? { ...s, content: r.content, citations: r.citations, provider: r.provider, origin: append ? s.origin : "GENERATED" } // tambah di bawah tidak mengubah status tulisan pengguna
+                : s
             ),
           }));
         },

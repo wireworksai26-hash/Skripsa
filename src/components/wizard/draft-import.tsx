@@ -129,8 +129,8 @@ export function DraftImport({ value, onChange }: { value: ParsedDraft | null; on
           </ol>
           {value.warnings.length > 0 && (
             <ul className="space-y-1 rounded-btn border border-saffron/40 bg-saffron/5 p-2.5 text-[12px] text-[#6b4a00]">
-              {value.warnings.map((w) => (
-                <li key={w}>• {w}</li>
+              {value.warnings.map((w, i) => (
+                <li key={`${i}-${w}`}>• {w}</li>
               ))}
             </ul>
           )}

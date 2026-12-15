@@ -1,11 +1,18 @@
 import {
   ArrowDown,
   Bot,
+  Calculator,
+  Camera,
   FileText,
-  SearchCheck,
+  FileCheck2,
+  Quote,
+  ScanSearch,
+  ShieldCheck,
   Sparkles,
   TriangleAlert,
+  Wallet,
 } from "lucide-react";
+import { PlanGrid } from "@/components/billing/plan-grid";
 import { InstallButton } from "@/components/pwa/install-button";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,27 +22,42 @@ import { ResearchTabs } from "@/components/landing/research-tabs";
 import { ThemeButton } from "@/components/pwa/theme-toggle";
 
 const NAV_ANCHORS = [
-  { href: "#fitur", label: "Fitur" },
-  { href: "#alur", label: "Alur kerja" },
-  { href: "#agen", label: "Agen" },
-  { href: "#desain-penelitian", label: "Desain penelitian" },
+  { href: "#kenapa", label: "Kenapa Skripsa" },
+  { href: "#alur", label: "Cara kerja" },
+  { href: "#paket", label: "Paket" },
+  { href: "#tanya", label: "Pertanyaan" },
 ];
 
-const SPLIT_FEATURES = [
+const PROOFS = [
   {
-    eyebrow: "Rujukan",
-    heading: "Rujukan asli, bukan karangan.",
-    body: "Setiap artikel ditarik langsung dari OpenAlex, Crossref, DOAJ, dan ERIC — dengan DOI aktif yang bisa diuji dosen pembimbing kapan pun.",
+    icon: Calculator,
+    heading: "Rumus tetap, bukan tebakan AI",
+    body: "Kuat tekan beton, gradasi, Atterberg, CBR, dan uji statistik dihitung dengan rumus. Tiap hasil punya contoh hitung langkah demi langkah, jadi kamu bisa mencocokkannya dengan Excel sebelum bimbingan.",
   },
   {
-    eyebrow: "Editor",
-    heading: "Draf per subbab, tersinkron.",
-    body: "Outline lima bab digenerate dari template kampus, lalu tiap subbab ditulis terpisah dengan target jumlah kata — semuanya sejak awal berada dalam satu sistem.",
+    icon: ScanSearch,
+    heading: "Sel yang ragu ditandai, bukan ditebak",
+    body: "Foto lembar uji dibaca jadi tabel. Angka yang tidak terbaca ditandai ?, dan hitungan tidak jalan sampai kamu mengisinya dari lembar aslimu.",
   },
   {
-    eyebrow: "Grounding",
-    heading: "Sitasi lengkap dengan cuplikan aslinya.",
-    body: "Setiap sitasi dalam-teks menautkan kalimat asli dari abstrak artikel, distabilo dan siap diperiksa dosen tanpa buka-buka PDF.",
+    icon: Quote,
+    heading: "Sitasi dari jurnal yang benar-benar ada",
+    body: "Setiap DOI dicek ke Crossref. Kutipan diambil dari kalimat asli di abstrak, jadi tidak ada referensi karangan yang bikin kamu malu di depan penguji.",
+  },
+  {
+    icon: ShieldCheck,
+    heading: "Tidak ada angka karangan",
+    body: "Bagian yang datanya belum ada diberi penanda [DATA: …], bukan diisi angka asal. Kalau sistem gagal, kamu melihat pesan galat, bukan teks pengganti.",
+  },
+  {
+    icon: FileCheck2,
+    heading: "Sampai ke Word, sesuai templat kampus",
+    body: "Tabel, grafik, halaman depan, dan daftar isi diekspor ke .docx mengikuti templat nasional atau PDF pedoman kampusmu.",
+  },
+  {
+    icon: Wallet,
+    heading: "Bayar sekali per proyek",
+    body: "Tanpa langganan dan tanpa tagihan tersembunyi. Bayar lewat QRIS, kirim bukti, paket langsung aktif. Salah hitung karena sistem kami diperbaiki gratis atau uangmu kembali.",
   },
 ];
 
@@ -44,25 +66,25 @@ const AGENTS_BAND = [
     name: "Advisor Agent",
     role: "Dosen Pembimbing",
     color: "#ffb110",
-    body: "Menjaga urgensi latar belakang dan mempertajam kebaruan ilmiah.",
+    body: "Menilai urgensi latar belakang dan kebaruan, lalu memberi catatan yang bisa kamu terapkan.",
   },
   {
     name: "Examiner Agent",
     role: "Dosen Penguji",
     color: "#f64932",
-    body: "Menyusun dugaan pertanyaan sidang beserta saran jawabannya.",
+    body: "Menebak pertanyaan sidang dan menyiapkan latihan menjawabnya.",
   },
   {
     name: "Academic Writer",
     role: "Penulis Akademik",
     color: "#62aef0",
-    body: "Menulis draf per subbab dari konteks RAG, bahasa baku EYD V.",
+    body: "Menulis draf per subbab dari rujukanmu, dalam bahasa baku, tanpa angka karangan.",
   },
   {
     name: "Quality Guardrail",
     role: "Validator Kualitas",
     color: "#cbcbef",
-    body: "Mengukur target kata dan mem-verify semua DOI aktif di Crossref.",
+    body: "Memeriksa duplikasi, kelengkapan, dan memastikan semua DOI aktif di Crossref.",
   },
 ];
 
@@ -104,46 +126,45 @@ function Hero() {
     <section className="mx-auto max-w-6xl px-4 pt-20">
       <div className="mx-auto max-w-3xl text-center">
         <Pill tone="sky">
-          <Sparkles size={12} /> Multi-agent thesis drafting · PWA
+          <Camera size={12} /> Foto lembar uji, jadi tabel Bab IV
         </Pill>
         <h1 className="t-display mt-6">
-          Mahasiswa, agen, dan dosen{" "}
-          <span className="rounded-card bg-marigold/30 px-3 text-ink dark:bg-[#fbbf24]/15 dark:text-[#fbbf24]">berpikir bersama.</span>
+          Data labmu jadi Bab IV.{" "}
+          <span className="rounded-card bg-marigold/30 px-3 text-ink dark:bg-[#fbbf24]/15 dark:text-[#fbbf24]">Rumusnya kelihatan.</span>
         </h1>
         <p className="t-serif-lede mx-auto mt-6 max-w-xl text-graphite">
-          Isi satu formulir, tarik rujukan nyata, dan pulang dengan draf lima bab bersitasi lengkap.
+          Foto lembar datamu, cocokkan angkanya, lalu Skripsa menghitungnya dengan rumus tetap dan menyiapkan sitasi dari jurnal asli. Kamu tetap penulisnya.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <ButtonLink variant="primary" size="lg" href="/proyek/1-inisiasi">
-            <Sparkles size={16} /> Mulai sekarang
+            <Sparkles size={16} /> Coba gratis dengan datamu
           </ButtonLink>
-          <ButtonLink variant="text" size="lg" href="#fitur">
-            Lihat cara kerja <ArrowDown size={15} />
+          <ButtonLink variant="text" size="lg" href="#paket">
+            Lihat paket <ArrowDown size={15} />
           </ButtonLink>
         </div>
         <p className="mt-4 text-[13px] text-black/60">
-          Tanpa prompt menulis · proyek tersimpan di akun Anda
+          Gratis 1 proyek, tanpa kartu · Basic mulai Rp50.000 sekali bayar · Siap untuk Teknik Sipil dan uji statistik
         </p>
       </div>
       <ProductPreview />
-
     </section>
   );
 }
 
 const SOURCES_MONO = ["OpenAlex", "Crossref", "DOAJ", "ERIC", "CORE", "arXiv"];
 const STATS = [
+  { value: "5", label: "uji lab Teknik Sipil dengan contoh hitung" },
   { value: "6", label: "basis data jurnal terbuka" },
-  { value: "4", label: "agen penilai dan penulis" },
-  { value: "6", label: "langkah dari formulir ke DOCX" },
-  { value: "3", label: "templat nasional + PDF pedoman kampus Anda" },
+  { value: "Rp0", label: "untuk mencoba 1 set datamu" },
+  { value: "1x", label: "bayar per proyek, tanpa langganan" },
 ];
 
 function LogoWall() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-20 pb-2">
       <p className="text-center text-[13px] font-medium uppercase tracking-widest text-black/55">
-        Menarik rujukan dari basis data terbuka yang sama
+        Rujukan ditarik dari basis data jurnal terbuka
       </p>
       <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4" aria-label="Sumber rujukan">
         {SOURCES_MONO.map((name) => (
@@ -164,17 +185,23 @@ function LogoWall() {
   );
 }
 
-function SplitFeatures() {
+function Proofs() {
   return (
-    <section id="fitur" className="mx-auto max-w-6xl px-4 pt-24">
-      <div className="grid gap-4 md:grid-cols-3">
-        {SPLIT_FEATURES.map((f) => (
+    <section id="kenapa" className="mx-auto max-w-6xl px-4 pt-24">
+      <div className="max-w-2xl">
+        <h2 className="t-heading-lg">Takut angka salah atau sitasi palsu ketahuan dosen?</h2>
+        <p className="t-serif-lede mt-3 text-graphite">
+          Itu yang paling sering bikin Bab IV tertunda. Skripsa dibuat supaya setiap angka dan setiap kutipan bisa kamu periksa sendiri.
+        </p>
+      </div>
+      <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {PROOFS.map((f) => (
           <Card key={f.heading} className="flex flex-col">
-            <p className="text-[12px] font-semibold uppercase tracking-widest text-brand">
-              {f.eyebrow}
-            </p>
-            <h2 className="t-heading-sm mt-3">{f.heading}</h2>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-graphite">{f.body}</p>
+            <span className="grid h-9 w-9 place-items-center rounded-btn bg-sky-tint text-brand">
+              <f.icon size={18} />
+            </span>
+            <h3 className="t-heading-sm mt-4">{f.heading}</h3>
+            <p className="mt-2 text-[14.5px] leading-relaxed text-graphite">{f.body}</p>
           </Card>
         ))}
       </div>
@@ -184,19 +211,18 @@ function SplitFeatures() {
 
 function PipelineRow() {
   const FLOW = [
-    { n: 1, label: "Isi Formulir", detail: "Promptless input" },
-    { n: 2, label: "Pilih Judul", detail: "5 opsi + gap" },
-    { n: 3, label: "Tarik Rujukan", detail: "API publik gratis" },
-    { n: 4, label: "Draf Subbab", detail: "Split-screen" },
-    { n: 5, label: "Visual Data", detail: "Grafik & diagram" },
-    { n: 6, label: "Review & Ekspor", detail: "DOCX presisi" },
+    { n: 1, label: "Foto lembar uji", detail: "atau unggah CSV dan Excel" },
+    { n: 2, label: "Cocokkan angka", detail: "sel ragu bertanda ?" },
+    { n: 3, label: "Hitung", detail: "rumus tetap, ada contoh hitung" },
+    { n: 4, label: "Susun Bab IV", detail: "tabel, grafik, sitasi asli" },
+    { n: 5, label: "Periksa", detail: "review dan komentar pembimbing" },
+    { n: 6, label: "Ekspor ke Word", detail: "sesuai templat kampus" },
   ];
   return (
-    <section id="alur" className="mx-auto max-w-6xl px-4 pt-16">
-      <h2 className="t-heading">Alur pipeline multi-agent</h2>
+    <section id="alur" className="mx-auto max-w-6xl px-4 pt-24">
+      <h2 className="t-heading">Dari lembar uji ke Bab IV dalam enam langkah</h2>
       <p className="t-serif-lede mt-3 max-w-xl text-graphite">
-        Tiap agen menyimpan konteks ke state manager — hasil kerja satu agen
-        menjadi masukan utama bagi agen berikutnya.
+        Kamu memegang keputusan di setiap langkah. Skripsa membaca, menghitung, dan menyusun; kamu mencocokkan, menilai, dan menulis.
       </p>
       <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {FLOW.map((s) => (
@@ -219,14 +245,13 @@ function AgentsBand() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="max-w-2xl">
           <p className="text-[12px] font-semibold uppercase tracking-widest text-[#9a9cc0]">
-            Empat agen
+            Di paket Premium
           </p>
           <h2 className="t-heading-lg mt-3">
-            Empat agen mengawal draf Anda dari ide ke DOCX.
+            Empat pemeriksa menjaga naskahmu sebelum dosen membacanya.
           </h2>
           <p className="t-serif-lede mt-4 text-white/70">
-            Tugas ringan seperti judul dijalankan di model cepat, sedangkan draf subbab panjang
-            memakai model besar; bila satu penyedia gagal, pekerjaan pindah otomatis ke yang lain.
+            Kamu datang ke bimbingan dengan catatan penguji yang sudah kamu baca lebih dulu. Kalau satu penyedia AI gagal, pekerjaan pindah otomatis ke yang lain.
           </p>
         </div>
         <div className="mt-10 grid gap-3 md:grid-cols-2">
@@ -263,17 +288,82 @@ function UseCaseCards() {
     <section id="desain-penelitian" className="mx-auto max-w-6xl px-4 pt-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="t-heading-lg">Dibangun untuk semua desain penelitian.</h2>
+          <h2 className="t-heading-lg">Sesuai metode penelitianmu.</h2>
           <p className="t-serif-lede mt-3 max-w-xl text-graphite">
-            Template kampus menyeraraskan heading, margin, target kata, dan gaya
-            sitasi menurut metode serta jenjang studi Anda.
+            Kuantitatif, kualitatif, R&amp;D, PTK, sampai studi pustaka. Templat menyesuaikan heading, margin, dan gaya sitasi dengan metode dan jenjangmu.
           </p>
         </div>
         <ButtonLink variant="ghost" href="/proyek/1-inisiasi">
-          Pilih desain →
+          Pilih metode →
         </ButtonLink>
       </div>
       <ResearchTabs />
+    </section>
+  );
+}
+
+function Pricing() {
+  return (
+    <section id="paket" className="mx-auto max-w-6xl px-4 pt-24">
+      <div className="max-w-2xl">
+        <h2 className="t-heading-lg">Mulai gratis. Bayar hanya kalau hasilnya cocok.</h2>
+        <p className="t-serif-lede mt-3 text-graphite">
+          Satu kali bayar per proyek, tanpa langganan. Pesaing menjual akses per hari atau per bulan; Skripsa menjual hasil yang bisa kamu periksa. Jangan bayar sebelum hitungannya cocok dengan Excelmu.
+        </p>
+      </div>
+      <div className="mt-10">
+        <PlanGrid />
+      </div>
+      <p className="mx-auto mt-6 max-w-2xl text-center text-[13px] leading-relaxed text-black/60">
+        Bayar lewat QRIS (GoPay, OVO, DANA, ShopeePay, m-banking). Setelah bukti bayar terkirim, paket langsung aktif. Dari Basic ke Premium cukup bayar selisihnya.
+        Garansi 7 hari berlaku untuk hitungan yang salah karena rumus atau kode kami dan untuk sitasi yang gagal diverifikasi. Skripsa tidak menjanjikan dosen menerima hasilnya.
+      </p>
+    </section>
+  );
+}
+
+const FAQ = [
+  {
+    q: "Ini joki?",
+    a: "Bukan. Skripsa menghitung datamu dan menyusun bahan; kamu yang menilai, menulis ulang, dan bertanggung jawab atas isinya. Setiap bagian yang datanya belum ada diberi penanda [DATA: …] supaya kamu yang mengisinya.",
+  },
+  {
+    q: "Bagaimana kalau foto lembar ujiku salah terbaca?",
+    a: "Angka yang tidak terbaca ditandai ?, dan hitungan baru berjalan setelah kamu mencocokkan semua angka dengan lembar aslimu. Modelnya hanya membaca; semua hitungan dikerjakan rumus tetap.",
+  },
+  {
+    q: "Apakah dosen pasti menerima hasilnya?",
+    a: "Tidak ada yang bisa menjanjikan itu, dan kami tidak menjanjikannya. Yang kami jamin: hitungannya benar menurut rumus yang tertulis, dan kamu bisa menjelaskan tiap langkahnya.",
+  },
+  {
+    q: "Jurusan apa yang sudah siap?",
+    a: "Saat ini paling siap untuk Teknik Sipil (kuat tekan beton, analisa saringan, kadar air, Atterberg, CBR) dan uji statistik untuk jurusan lain. Penulisan Bab I sampai V tersedia untuk Informatika, Pendidikan Bahasa Inggris, dan umum.",
+  },
+  {
+    q: "Kapan paketku aktif, dan bagaimana kalau ada masalah pembayaran?",
+    a: "Paket aktif begitu bukti bayar QRIS terkirim dan cocok dengan tagihan. Bukti dibaca otomatis: nominal, status berhasil, dan nama merchant. Kalau pembaca otomatis sedang tidak tersedia, paket tetap aktif dan pembayaranmu dicocokkan kemudian.",
+  },
+  {
+    q: "Apa yang terjadi dengan foto dan datanya?",
+    a: "Foto tidak disimpan di server kami; foto dikirim sekali ke penyedia pembaca gambar untuk dibaca. Gambar bukti bayar juga tidak disimpan. Kamu bisa mengekspor atau menghapus semua datamu kapan saja dari profil.",
+  },
+];
+
+function Faq() {
+  return (
+    <section id="tanya" className="mx-auto max-w-3xl px-4 pt-24">
+      <h2 className="t-heading-lg">Pertanyaan yang sering muncul</h2>
+      <div className="mt-8 divide-y divide-hairline rounded-card border border-hairline bg-white">
+        {FAQ.map((f) => (
+          <details key={f.q} className="group p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-semibold">
+              {f.q}
+              <span className="text-black/40 transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-graphite">{f.a}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }
@@ -283,18 +373,17 @@ function FinalCta() {
     <section className="mx-auto max-w-6xl px-4 pt-24 pb-24">
       <div className="flex flex-col items-center gap-5 rounded-card border border-hairline bg-white py-14 text-center">
         <Pill tone="blue">
-          <SearchCheck size={12} /> Mulai dari formulir
+          <Camera size={12} /> Gratis untuk 1 set datamu
         </Pill>
         <h2 className="t-heading-lg max-w-2xl">
-          Bawa ide kasar, pulang membawa draf lima bab.
+          Bawa lembar ujimu. Pulang dengan tabel Bab IV yang bisa kamu jelaskan.
         </h2>
         <ButtonLink variant="primary" size="lg" href="/proyek/1-inisiasi">
-          Isi formulir inisiasi →
+          Coba gratis sekarang →
         </ButtonLink>
         <p className="flex max-w-lg items-start gap-2 text-left text-[12px] text-black/45">
           <TriangleAlert size={13} className="mt-0.5 shrink-0" />
-          Disclaimer: draf berfungsi sebagai bahan bimbingan awal — bukan jasa
-          joki skripsi. Selalu tulis ulang dengan pemikiran kritis Anda sendiri.
+          Skripsa membantu menghitung dan menyusun bahan bimbingan; kamu yang menulis, menilai, dan bertanggung jawab atas isinya. Bukan jasa joki skripsi.
         </p>
       </div>
     </section>
@@ -306,9 +395,9 @@ function SiteFooter() {
     {
       title: "Produk",
       links: [
-        { label: "Fitur unggulan", href: "#fitur" },
-        { label: "Alur kerja pipa", href: "#alur" },
-        { label: "Agen AI", href: "#agen" },
+        { label: "Kenapa Skripsa", href: "#kenapa" },
+        { label: "Cara kerja", href: "#alur" },
+        { label: "Paket", href: "#paket" },
         { label: "Mulai proyek", href: "/proyek" },
       ],
     },
@@ -340,8 +429,7 @@ function SiteFooter() {
             <span className="text-[17px] font-bold tracking-tight">Skripsa</span>
           </div>
           <p className="t-serif-lede mt-3 max-w-xs text-[14px] text-graphite">
-            Draf skripsi bersitasi terverifikasi, disusun berurutan oleh tim agen
-            untuk mahasiswa S1/S2.
+            Hitungan yang bisa kamu jelaskan ke dosen, dan sitasi dari jurnal yang benar-benar ada.
           </p>
         </div>
         {columns.map((col) => (
@@ -364,7 +452,7 @@ function SiteFooter() {
       </div>
       <div className="border-t border-hairline">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-[12px] text-black/45">
-          <span>© 2026 Skripsa · Multi-Agent Thesis Drafting PWA</span>
+          <span>© 2026 Skripsa</span>
           <span>OpenAlex · Crossref · DOAJ · ERIC · arXiv</span>
         </div>
       </div>
@@ -379,10 +467,12 @@ export default function HomePage() {
       <main>
         <Hero />
         <LogoWall />
-        <SplitFeatures />
+        <Proofs />
         <PipelineRow />
+        <Pricing />
         <AgentsBand />
         <UseCaseCards />
+        <Faq />
         <FinalCta />
       </main>
       <SiteFooter />

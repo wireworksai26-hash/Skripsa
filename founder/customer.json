@@ -1,0 +1,36 @@
+{
+  "business": "Skripsa: alat bantu skripsi (olah data Bab IV dan sitasi terverifikasi) untuk mahasiswa Indonesia pasca-sempro",
+  "target": "Mahasiswa S1 teknik di Indonesia (Teknik Sipil dan Informatika/teknik lain) yang sudah lolos seminar proposal dan sedang mengerjakan Bab 3-4 dengan data penelitian sendiri",
+  "where": "Indonesia, online",
+  "age": [21, 26],
+  "segments": [
+    {"name": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)", "share": 0.35, "income": [1000000, 2000000]},
+    {"name": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)", "share": 0.25, "income": [1200000, 2500000]},
+    {"name": "Mahasiswa yang sambil bekerja paruh waktu atau penuh", "share": 0.20, "income": [2500000, 5000000]},
+    {"name": "Mahasiswa dengan beasiswa atau uang saku ketat", "share": 0.20, "income": [800000, 1500000]}
+  ],
+  "behaviours": [
+    {"name": "Pemburu gratisan", "share": 0.25, "how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu."},
+    {"name": "Dikejar tenggat", "share": 0.20, "how": "Tenggat pengumpulan atau jadwal sidang dekat, siap membayar kalau itu menghemat berhari-hari."},
+    {"name": "Takut ditolak dosen", "share": 0.15, "how": "Perfeksionis; paling takut angka salah atau sitasi palsu ketahuan saat bimbingan."},
+    {"name": "Baca ulasan dan tanya teman angkatan", "share": 0.15, "how": "Tidak membeli sebelum ada teman atau senior yang sudah memakai dan lulus."},
+    {"name": "Pernah mempertimbangkan joki", "share": 0.10, "how": "Pernah menanyakan harga joki atau jasa olah data; membandingkan semua pilihan dengan harga itu."},
+    {"name": "Hemat ketat", "share": 0.15, "how": "Menghitung setiap pengeluaran; lebih suka bayar sedikit per bulan daripada sekali besar."}
+  ],
+  "objections": [
+    "Pakai ChatGPT atau alat gratis sudah cukup",
+    "Uang saku saya tidak cukup untuk ini",
+    "Takut dosen atau kampus menganggap ini AI atau plagiat",
+    "Takut hasil hitungannya salah lalu ditolak dosen",
+    "Foto lembar data saya buram atau tulisan tangan susah dibaca",
+    "Lebih murah minta tolong teman atau senior, atau olah sendiri di Excel atau SPSS",
+    "Tidak percaya janji uang kembali dari alat yang baru"
+  ],
+  "habits": [
+    "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan",
+    "datamu masih berupa lembar tulisan tangan dari laboratorium atau hasil kuesioner di Excel",
+    "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari",
+    "kamu pernah mencoba ChatGPT untuk skripsi dan menemukan referensinya tidak ada",
+    "kamu sering begadang menjelang bimbingan hari Senin"
+  ]
+}

@@ -1,0 +1,5 @@
+Skripsa: Paket Bab IV untuk mahasiswa yang sudah lolos sempro dan sedang mengolah data Bab 3-4. Kamu tetap penulisnya.
+Foto lembar data ujimu atau unggah CSV, cocokkan angka yang terbaca, lalu Skripsa menghitungnya dengan rumus tetap, bukan tebakan AI: kuat tekan beton, gradasi, Atterberg, CBR, atau uji statistik. Setiap hasil punya rumus dan contoh hitung langkah demi langkah yang bisa kamu cocokkan dengan Excel sebelum bimbingan. Tabel siap diekspor ke Word. Rujukan Bab IV jurnal asli: setiap DOI dicek ke Crossref, kutipan diambil dari abstrak.
+Coba gratis: 1 set data sampai jadi tabel, tanpa kartu. Setelah itu: Rp49.000 per jenis uji, atau Rp99.000 untuk Paket Bab IV (semua data satu proyek, hitung ulang tanpa batas sampai sidang). Harga perkenalan Rp79.000 untuk 50 pembeli pertama sampai 31 Januari 2027. Sekali bayar lewat QRIS, tanpa langganan.
+Garansi: bila hitungan salah karena rumus atau kode kami, atau sitasi gagal diverifikasi, diperbaiki gratis atau dikembalikan dalam 7 hari. Kami tidak menjanjikan dosen pasti menerima.
+Saat ini paling siap untuk Teknik Sipil dan uji statistik; jurusan lain menyusul. Dipakai lewat web di HP atau laptop.

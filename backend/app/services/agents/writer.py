@@ -6,6 +6,7 @@ from app.services.agents.quality import check_kind, dedupe_paragraphs, drop_summ
 from app.services.agents.rag import is_from_abstract
 from app.services.agents.structured import STRUCTURED_KINDS, structured_draft
 from app.services.citation import in_text_marker
+from app.services.disciplines import DISCIPLINES
 from app.services.llm import LLMUnavailable, extract_json, llm_chat_ex, route
 
 
@@ -174,6 +175,61 @@ def _collect_citations(data: dict, content: str, markers: dict[str, str], ref_pi
     return cites
 
 
+async def _append_part(
+    user: str, existing: str, markers: dict, ref_picks: list[dict], keywords, others: list[str], language: str,
+    citations_required: bool, new_ids: list[str], want_words: int,
+) -> tuple[dict, str]:
+    """Tulis HANYA paragraf baru untuk ditambahkan di bawah naskah yang sudah ada. Naskah lama tidak pernah dikirim sebagai
+    bagian yang boleh diubah dan tidak dikembalikan; penggabungan dilakukan kode pemanggil, jadi isi lama pasti utuh."""
+    new_marks = ", ".join(markers[i] for i in new_ids)
+    want = max(80, min(want_words, 450))
+    ask = (
+        f"{user}\n\nNASKAH SUBBAB INI YANG SUDAH ADA (JANGAN diubah, diulang, atau dirangkum ulang):\n{existing}\n\n"
+        f"TUGAS: tulis HANYA paragraf BARU (2-4 paragraf, sekitar {want} kata) yang ditaruh DI BAWAH naskah tersebut dan membahas aspek yang BELUM tercakup, "
+        "bersandar pada BUKTI referensi. "
+        + (f"Rujukan baru yang belum dipakai di subbab ini: {new_marks}; utamakan dan sitasi rujukan itu. " if new_marks else "")
+        + 'Tetap memakai penanda sitasi persis seperti diberikan. Balas JSON {"content": "...", "citations": [{"reference_id": "...", "snippet": "..."}]} '
+        'dengan "content" berisi HANYA bagian baru.'
+        + (" Write the new part in English." if language == "en" else "")
+    )
+    names: list[str | None] = [p.name for p in route("heavy")] or [None]
+    failures: list[str] = []
+    for name in names:
+        convo = [{"role": "system", "content": _system(language)}, {"role": "user", "content": ask}]
+        last_error = "tidak ada jawaban"
+        for _ in range(3):
+            try:
+                raw, provider = await llm_chat_ex(convo, tier="heavy", max_tokens=min(4096, want * 3 + 800), only=name)
+            except LLMUnavailable as exc:
+                last_error = str(exc)
+                break
+            try:
+                data = extract_json(raw)
+                part = str(data.get("content", "")).strip()
+            except ValueError as exc:
+                salvaged = _salvage_content(raw)
+                data, part = ({"content": salvaged, "citations": []}, salvaged) if salvaged else ({}, "")
+                last_error = f"JSON tidak valid ({exc})"
+            fresh, _removed = dedupe_paragraphs(part, [existing, *others]) if part else ("", 0)
+            cites = _collect_citations(data, fresh, markers, ref_picks, keywords) if fresh else []
+            if valid_word_count(fresh) < 40:
+                last_error = "bagian baru terlalu pendek atau mengulang naskah yang ada"
+                correction = f"Bagian barumu mengulang naskah yang sudah ada atau terlalu pendek. Tulis paragraf BARU yang membahas hal berbeda (sekitar {want} kata)."
+            elif citations_required and not cites:
+                last_error = "bagian baru tidak memuat sitasi"
+                correction = f"Bagian baru TIDAK memuat penanda sitasi. Tambahkan, persis apa adanya: {', '.join(markers.values())}."
+            elif new_ids and not any(c["reference_id"] in new_ids for c in cites):
+                last_error = "rujukan baru tidak dipakai"
+                correction = f"Rujukan baru belum disitasi. Tulis ulang bagian baru dan sitasi minimal satu dari: {new_marks}."
+            else:
+                content = polish(fresh, list(markers.values()))
+                kept = [c for c in cites if c["marker"] in content]
+                return {"content": content, "citations": kept}, provider
+            convo = convo + [{"role": "assistant", "content": raw}, {"role": "user", "content": correction}]
+        failures.append(f"{name or 'llm'}: {last_error}")
+    raise LLMUnavailable("LLM tidak menghasilkan tambahan yang layak: " + "; ".join(failures))
+
+
 async def generate_section_draft(
     section: dict, form: dict, refs: list[dict], style: str, keywords_join: str
 ) -> tuple[dict, str]:
@@ -253,6 +309,11 @@ async def generate_section_draft(
         if mirror and kind == "objectives"
         else ""
     )
+    discipline_block = (
+        DISCIPLINES[form["domain"]]["writer"] + "\n\n"
+        if form.get("domain") in DISCIPLINES and str(section["chapter_code"]) in ("3", "4")
+        else ""
+    )
     outline_hint = (section.get("outline_hint") or "").strip()
     outline_block = f"STRUKTUR: {outline_hint}\n" if outline_hint else ""
     user = (
@@ -263,6 +324,7 @@ async def generate_section_draft(
         f"{section['section_title']} (target {section['target_words']} kata)\n"
         f"{outline_block}"
         f"{language_rule}"
+        f"{discipline_block}"
         f"{length_rule}"
         f"{section_rules}"
         f"{existing_block}"
@@ -274,6 +336,14 @@ async def generate_section_draft(
     )
 
     marker_list = ", ".join(markers.values())
+
+    append_to = (form.get("append_to") or "").strip()
+    if append_to:
+        new_ids = [i for i in (form.get("new_ref_ids") or []) if i in markers]
+        return await _append_part(
+            user, append_to, markers, ref_picks, keywords, others, language, citations_required, new_ids,
+            int(form.get("append_words") or 200),
+        )
 
     # Subbab berbentuk butir, dan temuan Bab IV tanpa data, disusun dari JSON terstruktur (audit BUG-02/03).
     structured_kind = kind if kind in STRUCTURED_KINDS else ("findings" if chapter_four_no_data else None)

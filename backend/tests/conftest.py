@@ -10,6 +10,7 @@ from app.core.config import settings
 from app.main import app
 
 # Tes harus deterministik: jangan memakai kunci/API eksternal dari .env pengembang.
+settings.billing_enforced = False  # tes lama menguji fitur tanpa pembayaran; tes_billing menyalakannya
 settings.nim_api_key = ""
 settings.groq_api_key = ""
 settings.openalex_api_key = ""

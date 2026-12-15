@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Irfan",
+  "age": 26,
+  "segment": "Mahasiswa yang sambil bekerja paruh waktu atau penuh",
+  "income": 4894000,
+  "behaviour": "Takut ditolak dosen",
+  "behaviour_how": "Perfeksionis; paling takut angka salah atau sitasi palsu ketahuan saat bimbingan.",
+  "objection": "Takut hasil hitungannya salah lalu ditolak dosen",
+  "habit": "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari"
+ },
+ {
+  "id": "P002",
+  "name": "Rizky",
+  "age": 25,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1814000,
+  "behaviour": "Pernah mempertimbangkan joki",
+  "behaviour_how": "Pernah menanyakan harga joki atau jasa olah data; membandingkan semua pilihan dengan harga itu.",
+  "objection": "Takut dosen atau kampus menganggap ini AI atau plagiat",
+  "habit": "kamu pernah mencoba ChatGPT untuk skripsi dan menemukan referensinya tidak ada"
+ },
+ {
+  "id": "P003",
+  "name": "Siti",
+  "age": 26,
+  "segment": "Mahasiswa yang sambil bekerja paruh waktu atau penuh",
+  "income": 2916000,
+  "behaviour": "Pernah mempertimbangkan joki",
+  "behaviour_how": "Pernah menanyakan harga joki atau jasa olah data; membandingkan semua pilihan dengan harga itu.",
+  "objection": "Foto lembar data saya buram atau tulisan tangan susah dibaca",
+  "habit": "kamu pernah mencoba ChatGPT untuk skripsi dan menemukan referensinya tidak ada"
+ },
+ {
+  "id": "P004",
+  "name": "Krisna",
+  "age": 24,
+  "segment": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)",
+  "income": 1988000,
+  "behaviour": "Takut ditolak dosen",
+  "behaviour_how": "Perfeksionis; paling takut angka salah atau sitasi palsu ketahuan saat bimbingan.",
+  "objection": "Pakai ChatGPT atau alat gratis sudah cukup",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P005",
+  "name": "Fauzan",
+  "age": 23,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1970000,
+  "behaviour": "Baca ulasan dan tanya teman angkatan",
+  "behaviour_how": "Tidak membeli sebelum ada teman atau senior yang sudah memakai dan lulus.",
+  "objection": "Takut hasil hitungannya salah lalu ditolak dosen",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P006",
+  "name": "Laras",
+  "age": 25,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1733000,
+  "behaviour": "Pemburu gratisan",
+  "behaviour_how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu.",
+  "objection": "Lebih murah minta tolong teman atau senior, atau olah sendiri di Excel atau SPSS",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P007",
+  "name": "Yusuf",
+  "age": 21,
+  "segment": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)",
+  "income": 1478000,
+  "behaviour": "Dikejar tenggat",
+  "behaviour_how": "Tenggat pengumpulan atau jadwal sidang dekat, siap membayar kalau itu menghemat berhari-hari.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "datamu masih berupa lembar tulisan tangan dari laboratorium atau hasil kuesioner di Excel"
+ },
+ {
+  "id": "P008",
+  "name": "Rio",
+  "age": 22,
+  "segment": "Mahasiswa dengan beasiswa atau uang saku ketat",
+  "income": 973000,
+  "behaviour": "Hemat ketat",
+  "behaviour_how": "Menghitung setiap pengeluaran; lebih suka bayar sedikit per bulan daripada sekali besar.",
+  "objection": "Pakai ChatGPT atau alat gratis sudah cukup",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P009",
+  "name": "Danu",
+  "age": 26,
+  "segment": "Mahasiswa yang sambil bekerja paruh waktu atau penuh",
+  "income": 4690000,
+  "behaviour": "Pemburu gratisan",
+  "behaviour_how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu.",
+  "objection": "Tidak percaya janji uang kembali dari alat yang baru",
+  "habit": "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari"
+ },
+ {
+  "id": "P010",
+  "name": "Melati",
+  "age": 21,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1058000,
+  "behaviour": "Takut ditolak dosen",
+  "behaviour_how": "Perfeksionis; paling takut angka salah atau sitasi palsu ketahuan saat bimbingan.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari"
+ },
+ {
+  "id": "P011",
+  "name": "Teguh",
+  "age": 25,
+  "segment": "Mahasiswa dengan beasiswa atau uang saku ketat",
+  "income": 1281000,
+  "behaviour": "Hemat ketat",
+  "behaviour_how": "Menghitung setiap pengeluaran; lebih suka bayar sedikit per bulan daripada sekali besar.",
+  "objection": "Takut dosen atau kampus menganggap ini AI atau plagiat",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P012",
+  "name": "Dewi",
+  "age": 23,
+  "segment": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)",
+  "income": 2416000,
+  "behaviour": "Hemat ketat",
+  "behaviour_how": "Menghitung setiap pengeluaran; lebih suka bayar sedikit per bulan daripada sekali besar.",
+  "objection": "Takut hasil hitungannya salah lalu ditolak dosen",
+  "habit": "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari"
+ },
+ {
+  "id": "P013",
+  "name": "Vincent",
+  "age": 23,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1872000,
+  "behaviour": "Baca ulasan dan tanya teman angkatan",
+  "behaviour_how": "Tidak membeli sebelum ada teman atau senior yang sudah memakai dan lulus.",
+  "objection": "Tidak percaya janji uang kembali dari alat yang baru",
+  "habit": "datamu masih berupa lembar tulisan tangan dari laboratorium atau hasil kuesioner di Excel"
+ },
+ {
+  "id": "P014",
+  "name": "Cantika",
+  "age": 21,
+  "segment": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)",
+  "income": 1822000,
+  "behaviour": "Dikejar tenggat",
+  "behaviour_how": "Tenggat pengumpulan atau jadwal sidang dekat, siap membayar kalau itu menghemat berhari-hari.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "kamu sering begadang menjelang bimbingan hari Senin"
+ },
+ {
+  "id": "P015",
+  "name": "Zaskia",
+  "age": 25,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1779000,
+  "behaviour": "Dikejar tenggat",
+  "behaviour_how": "Tenggat pengumpulan atau jadwal sidang dekat, siap membayar kalau itu menghemat berhari-hari.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "datamu masih berupa lembar tulisan tangan dari laboratorium atau hasil kuesioner di Excel"
+ },
+ {
+  "id": "P016",
+  "name": "Haikal",
+  "age": 26,
+  "segment": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+  "income": 1369000,
+  "behaviour": "Baca ulasan dan tanya teman angkatan",
+  "behaviour_how": "Tidak membeli sebelum ada teman atau senior yang sudah memakai dan lulus.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P017",
+  "name": "Fajar",
+  "age": 24,
+  "segment": "Mahasiswa dengan beasiswa atau uang saku ketat",
+  "income": 1030000,
+  "behaviour": "Pemburu gratisan",
+  "behaviour_how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan"
+ },
+ {
+  "id": "P018",
+  "name": "Zahra",
+  "age": 21,
+  "segment": "Mahasiswa dengan beasiswa atau uang saku ketat",
+  "income": 1093000,
+  "behaviour": "Dikejar tenggat",
+  "behaviour_how": "Tenggat pengumpulan atau jadwal sidang dekat, siap membayar kalau itu menghemat berhari-hari.",
+  "objection": "Lebih murah minta tolong teman atau senior, atau olah sendiri di Excel atau SPSS",
+  "habit": "datamu masih berupa lembar tulisan tangan dari laboratorium atau hasil kuesioner di Excel"
+ },
+ {
+  "id": "P019",
+  "name": "Daffa",
+  "age": 24,
+  "segment": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)",
+  "income": 1623000,
+  "behaviour": "Pemburu gratisan",
+  "behaviour_how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu.",
+  "objection": "Tidak percaya janji uang kembali dari alat yang baru",
+  "habit": "kamu sering begadang menjelang bimbingan hari Senin"
+ },
+ {
+  "id": "P020",
+  "name": "Rosa",
+  "age": 21,
+  "segment": "Mahasiswa yang sambil bekerja paruh waktu atau penuh",
+  "income": 3080000,
+  "behaviour": "Pemburu gratisan",
+  "behaviour_how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu.",
+  "objection": "Uang saku saya tidak cukup untuk ini",
+  "habit": "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari"
+ }
+]

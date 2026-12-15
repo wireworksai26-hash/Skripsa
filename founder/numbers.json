@@ -1,0 +1,23 @@
+{
+  "business": "Skripsa: Paket Bab IV (olah data uji + sitasi terverifikasi), rupiah",
+  "unit": "paket Bab IV lengkap",
+  "price": 99000,
+  "variable": [
+    {"label": "LLM: baca foto lembar data (20 panggilan, ukuran terukur 15 Des 2026, harga Groq berbayar)", "cost": 1003},
+    {"label": "LLM: draf 6 subbab Bab IV (token terukur per subbab, harga Groq berbayar)", "cost": 3119},
+    {"label": "LLM: cadangan 100% untuk panggilan ulang, gagal, dan panel review (perkiraan)", "cost": 4122},
+    {"label": "QRIS: biaya MDR 0,7% dari harga", "cost": 693},
+    {"label": "Cadangan garansi: 5% penjualan diperbaiki atau dikembalikan (perkiraan)", "cost": 4950}
+  ],
+  "fixed_monthly": [
+    {"label": "Hosting server, basis data, domain, email (perkiraan)", "cost": 300000}
+  ],
+  "startup": [
+    {"label": "Domain, pendaftaran penagihan, setup awal (perkiraan)", "cost": 500000},
+    {"label": "Uji foto lembar data asli dengan 10 mahasiswa (kompensasi, perkiraan)", "cost": 500000}
+  ],
+  "days_per_month": 30,
+  "capacity_per_day": 200,
+  "plan_per_day": 0.4,
+  "ramp_per_day": [0.05, 0.08, 0.12, 0.16, 0.2, 0.25, 0.3, 0.33, 0.36, 0.4, 0.4, 0.4]
+}

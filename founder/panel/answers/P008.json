@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Bab 4 saya memang harus dirapikan dan saya punya data uji sendiri, jadi butuh hitungan yang benar. Yang bikin saya tertarik itu rumusnya tetap dan bisa saya cocokkan sendiri di Excel, bukan jawaban AI yang saya tidak bisa cek.",
+  "objection": "Saya belum yakin dosen pembimbing mau menerima hasil dari alat seperti ini. Bisa-bisa tetap disuruh hitung ulang manual, dan Rp99.000 jadi terbuang.",
+  "would_change_my_mind": "Kalau dosen pembimbing saya bilang tidak mau menerima tabel dari alat ini, saya tidak akan bayar.",
+  "price_too_cheap": 15000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

@@ -11,6 +11,7 @@ from app.models.models import Citation, Thesis
 from app.services.agents import visual_planner
 from app.services.agents.context import results_data
 from app.services.templates import localize_template, resolve_template
+from app.services import plans
 
 router = APIRouter(prefix="/theses", tags=["visuals"])
 
@@ -23,6 +24,7 @@ class PlanIn(BaseModel):
 @router.post("/{thesis_id}/visuals/plan")
 async def plan(payload: PlanIn, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
     """Usulan tabel & diagram per bab. Hanya saran: tidak ada yang disimpan sebelum pengguna menyetujuinya."""
+    plans.require(thesis, "visuals_plan")
     limit_user(thesis.user_id, "visual-plan", 20, 60)
     language = thesis.language or "id"
     template = localize_template(resolve_template(db, thesis.campus_template_id), language)
@@ -56,7 +58,7 @@ async def plan(payload: PlanIn, thesis: Thesis = Depends(owned_thesis), db: Sess
     only = {c for c in payload.chapters if c.isdigit()} or None
     items, provider = await visual_planner.plan_visuals(
         {
-            "title": thesis.title, "method": thesis.research_method, "domain": thesis.domain_category, "degree_level": thesis.degree_level,
+            "title": thesis.title, "method": thesis.research_method, "domain": thesis.field, "degree_level": thesis.degree_level,
             "variable_x": thesis.variable_x, "variable_y": thesis.variable_y, "subject": thesis.subject, "language": language,
             "results_data": results_data(thesis),
         },

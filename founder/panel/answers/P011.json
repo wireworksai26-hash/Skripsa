@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Saya belum mau bayar. Saya mau coba dulu yang gratis, lalu cek hasilnya sama dengan hitungan Excel saya sendiri. Kalau cocok, baru saya pertimbangkan Rp79.000 sekali bayar, karena uang saku saya pas-pasan.",
+  "objection": "Takut dosen atau kampus menganggap hasil ini AI atau plagiat, dan belum jelas apakah dosen pembimbing saya mau menerima tabel dari layanan seperti ini.",
+  "would_change_my_mind": "Hasil uji gratis saya cocok dengan Excel, dan ada contoh tertulis bahwa tabel seperti ini sudah diterima dosen di kampus.",
+  "price_too_cheap": 20000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "Yang bikin saya takut itu angka salah di Bab IV dan dosen menolak. Kalau hasil hitungnya bisa saya cocokkan dengan Excel sebelum bimbingan, Paket Bab IV Rp99.000 masih terasa wajar dibanding risiko revisi berulang.",
+  "objection": "Saya tidak yakin rumusnya pas dengan data dan kondisi uji saya, dan sitasi yang 'dicek Crossref' belum tentu berarti isinya nyambung dengan yang saya tulis.",
+  "would_change_my_mind": "Hasil hitung gratis untuk satu set data saya tidak cocok dengan Excel saya, atau sitasinya ternyata tidak sesuai dengan abstraknya.",
+  "price_too_cheap": 20000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

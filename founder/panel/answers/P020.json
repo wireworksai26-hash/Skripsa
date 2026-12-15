@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Uang saku saya tidak cukup untuk bayar Rp99.000 atau Rp49.000 per jenis uji, apalagi kalau data saya ternyata perlu dihitung ulang berkali-kali. Saya biasanya coba dulu ChatGPT atau Gemini gratis, dan baru bayar kalau benar-benar buntu.",
+  "objection": "Kalau angka dari Skripsa beda dengan Excel dosen atau dengan hitungan saya, siapa yang tanggung jawab? Saya juga belum yakin dosen pembimbing mau menerima tabel dari alat seperti ini.",
+  "would_change_my_mind": "Kalau hasil satu set data gratis saya ternyata cocok dengan Excel dan rumusnya bisa saya tunjukkan di bimbingan, dan saya memang sudah mentok di Bab 4 dengan data yang tidak bisa saya olah sendiri.",
+  "price_too_cheap": 10000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

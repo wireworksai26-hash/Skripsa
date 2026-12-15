@@ -12,6 +12,13 @@ from app.services.llm import LLMUnavailable, extract_json, llm_chat_ex
 
 STRUCTURED_KINDS = {"rq", "rq_obj", "objectives", "suggestions"}
 
+
+def appendable(title: str, chapter_code: str) -> bool:
+    """Subbab berbentuk butir (rumusan, tujuan, saran) tidak ditambah paragraf; yang lain bisa."""
+    from app.services.agents.quality import section_kind
+
+    return section_kind(title, str(chapter_code)) not in STRUCTURED_KINDS
+
 _SCHEMAS = {
     "rq": '{"intro":"one sentence","questions":["question ending with ?", "..."]}  (3 questions is ideal, 4 at most)',
     "objectives": '{"intro":"one sentence","objectives":["To ...", "..."]}  (2-4 objectives mirroring the research questions)',

@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Aku masih bisa hitung pakai Excel dan minta bantuan teman di grup angkatan. Bayar Rp99.000 untuk angka yang tetap harus aku cocokkan ulang di Excel terasa percuma, apalagi dari alat baru yang belum aku kenal.",
+  "objection": "Janji uang kembali dari alat yang baru. Aku belum tahu apakah rumusnya benar dan sitasinya bisa dipercaya, dan dosen pembimbing bisa menolak hasilnya.",
+  "would_change_my_mind": "Kalau hasil coba gratisnya cocok persis dengan hitunganku di Excel dan rujukannya bisa aku cek sendiri ke jurnal aslinya.",
+  "price_too_cheap": 15000,
+  "price_cheap": 30000,
+  "price_expensive": 79000,
+  "price_too_expensive": 150000
+}

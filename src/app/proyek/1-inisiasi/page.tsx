@@ -9,18 +9,20 @@ import { Card } from "@/components/ui/card";
 import { FieldHint, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { Pill } from "@/components/ui/pill";
 import { DraftImport } from "@/components/wizard/draft-import";
+import { InitialData, type PendingData } from "@/components/wizard/initial-data";
+import { FactsList, mergeBrief, mergeForm } from "@/components/wizard/manuscript-fill";
 import { GuidelineUpload } from "@/components/wizard/guideline-upload";
 import { api } from "@/lib/api";
 import { useProject } from "@/lib/store";
 import { suggestTemplateId, totalTargetWords, type CampusTemplate } from "@/lib/templates";
 import { DOMAIN_LABEL, LANGUAGE_LABEL, METHOD_LABEL } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Loader2, MapPin, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { ArrowRight, Loader2, MapPin, ScanText, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { DegreeLevel, Domain, InisiasiForm, Method, ParsedDraft, StartMode, ThesisLanguage } from "@/lib/types";
+import type { BriefFacts, DegreeLevel, Domain, InisiasiForm, Method, ParsedDraft, StartMode, ThesisLanguage } from "@/lib/types";
 
-const DOMAINS: Domain[] = ["INFORMATIKA", "ENGLISH_EDUCATION", "UMUM"];
+const DOMAINS: Domain[] = ["INFORMATIKA", "TEKNIK_SIPIL", "ENGLISH_EDUCATION", "UMUM"];
 const METHODS: Method[] = ["KUANTITATIF", "KUALITATIF", "MIXED_METHODS", "RND"];
 const LANGUAGES: ThesisLanguage[] = ["id", "en"];
 
@@ -51,9 +53,36 @@ export default function InisiasiPage() {
   const [mode, setMode] = useState<StartMode>("NEW");
   const [imported, setImported] = useState<ParsedDraft | null>(null);
   const [advanced, setAdvanced] = useState(false);
+  const [pendingData, setPendingData] = useState<PendingData[]>([]);
   const [brief, setBrief] = useState(EMPTY_BRIEF);
 
   const existing = mode === "EXISTING";
+  const [filling, setFilling] = useState(false);
+  const [facts, setFacts] = useState<BriefFacts | null>(null);
+  const [fillMsg, setFillMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const fillFromDraft = async () => {
+    if (!imported) return;
+    const text = imported.chapters
+      .filter((c) => ["1", "2", "3"].includes(String(c.chapter_code).trim().charAt(0)))
+      .map((c) => `[Bab ${c.chapter_code} - ${c.chapter_title}]\n` + c.sections.map((x) => `${x.title}\n${x.content}`).join("\n\n"))
+      .join("\n\n");
+    setFilling(true);
+    setFillMsg(null);
+    try {
+      const f = await api.extractBrief(text || imported.chapters.map((c) => c.sections.map((x) => x.content).join("\n")).join("\n"), form.topic.trim());
+      setFacts(f);
+      setForm((cur) => ({ ...cur, ...mergeForm(cur, f) }));
+      setBrief((cur) => mergeBrief(cur, f));
+      const n = Object.keys(f.fields).length;
+      if (briefFilled(mergeBrief(EMPTY_BRIEF, f))) setAdvanced(true);
+      setFillMsg({ ok: n > 0, text: n > 0 ? "Terisi dari naskah Anda (kolom yang sudah diisi tidak ditimpa). Periksa kutipannya di bawah." : "Tidak ada yang tertulis jelas di naskah untuk kolom ini. Isi manual." });
+    } catch (e) {
+      setFillMsg({ ok: false, text: e instanceof Error ? e.message : "Naskah gagal dibaca" });
+    } finally {
+      setFilling(false);
+    }
+  };
   const [extracting, setExtracting] = useState(false);
   const [extractMsg, setExtractMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
@@ -150,7 +179,17 @@ export default function InisiasiPage() {
           : undefined,
         existing && advanced && briefFilled(brief) ? brief : undefined
       );
-      router.push("/proyek/2-judul");
+      const created = useProject.getState().project?.id;
+      if (existing && created) {
+        for (const d of pendingData) {
+          if (d.sondir) {
+            await api.sondirCalculate(created, { title: d.title, soundings: d.sondir, params: {} }).catch(() => undefined);
+          } else {
+            await api.addData(created, { title: d.title, kind: "table", content: d.content }).catch(() => undefined);
+          }
+        }
+      }
+      router.push(existing ? "/proyek/3-rujukan" : "/proyek/2-judul");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal membuat proyek");
     } finally {
@@ -166,7 +205,7 @@ export default function InisiasiPage() {
         <div className="flex items-center gap-2">
           <Pill tone="blue">Proyek aktif</Pill>
           <Pill>Tersimpan di server</Pill>
-          {project.sourceMode === "EXISTING" && <Pill tone="coral">Dilanjutkan dari naskah sendiri</Pill>}
+          {project.sourceMode === "EXISTING" && <Pill tone="coral">Lanjut Bab IV–V · Bab I–III dari naskah Anda</Pill>}
         </div>
         <h1 className="t-heading mt-4">{project.titles.find((t) => t.id === project.pickedTitleId)?.text ?? f.topic}</h1>
         <dl className="mt-4 grid gap-x-8 gap-y-2 text-[13px] sm:grid-cols-2">
@@ -189,7 +228,7 @@ export default function InisiasiPage() {
           ))}
         </dl>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button size="lg" onClick={() => router.push("/proyek/2-judul")}>
+          <Button size="lg" onClick={() => router.push(project.sourceMode === "EXISTING" ? "/proyek/3-rujukan" : "/proyek/2-judul")}>
             Lanjutkan <ArrowRight size={16} />
           </Button>
           <Button variant="ghost" onClick={() => closeProject()}>
@@ -198,7 +237,7 @@ export default function InisiasiPage() {
         </div>
       </Card>
       <BriefCard />
-      <CoverCard />
+      {project.sourceMode !== "EXISTING" && <CoverCard />}
       </div>
     );
   }
@@ -215,15 +254,15 @@ export default function InisiasiPage() {
         <h1 className="t-heading mt-4">{existing ? "Lanjutkan dari naskah yang sudah ada" : "Isi formulir — tanpa menyusun prompt"}</h1>
         <p className="t-serif-lede mt-2 text-graphite">
           {existing
-            ? "Judul Anda langsung dikunci, dan bab yang sudah ditulis diimpor sebagai tulisan Anda. Agen hanya melengkapi bagian yang masih kosong."
+            ? "Unggah naskah Bab I–III dulu: judul, variabel, dan kerangka terisi dari situ. Bab I–III dikunci sebagai tulisan Anda; yang dikerjakan Bab IV–V (hasil, pembahasan, kesimpulan) dari data penelitian Anda."
             : "Backend Prompt Orchestrator merangkai entri ini menjadi instruksi akademis tertata: piramida terbalik Bab 1, kriteria research gap, dan ejaan baku KBBI/EYD V."}
         </p>
 
         <div className="mt-5 grid gap-2 sm:grid-cols-2" role="group" aria-label="Cara memulai">
           {(
             [
-              ["NEW", "Buat dari awal", "Belum punya judul. Agen membantu judul, rujukan, dan draf."],
-              ["EXISTING", "Lanjutkan yang sudah ada", "Sudah punya judul, atau sudah menulis beberapa bab."],
+              ["NEW", "Riset dari awal · Bab I–V", "Belum punya judul atau naskah. Agen membantu judul, rujukan, dan draf Bab I sampai V."],
+              ["EXISTING", "Lanjut Bab IV–V · sudah sempro", "Bab I–III sudah ada. Unggah naskahnya, Bab I–III tidak diubah; kita lanjut ke hasil, pembahasan, dan penutup."],
             ] as Array<[StartMode, string, string]>
           ).map(([m, label, hint]) => (
             <button
@@ -243,6 +282,17 @@ export default function InisiasiPage() {
         </div>
 
         <div className="mt-6 space-y-5">
+          {existing && <DraftImport value={imported} onChange={setImported} />}
+          {existing && imported && (
+            <div className="space-y-2 rounded-card border border-hairline p-4">
+              <p className="text-[13px] text-black/65">Naskah sudah diunggah. Judul, variabel, subjek, dan kerangka penelitian bisa diisi dari situ; Anda tinggal memeriksa.</p>
+              <Button variant="ghost" onClick={fillFromDraft} loading={filling}>
+                {!filling && <ScanText size={15} />} Isi formulir dari naskah
+              </Button>
+              {fillMsg && <p className={fillMsg.ok ? "text-[13px] text-[#0a5f1e]" : "text-[13px] text-vermillion"}>{fillMsg.text}</p>}
+              {facts && <FactsList facts={facts} />}
+            </div>
+          )}
           <div>
             <Label>Jurusan / bidang studi</Label>
             <div className="grid gap-2 sm:grid-cols-3">
@@ -402,12 +452,12 @@ export default function InisiasiPage() {
             </div>
           )}
 
-          {existing && <DraftImport value={imported} onChange={setImported} />}
+          {existing && <InitialData value={pendingData} onChange={setPendingData} />}
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button size="lg" disabled={!valid || busy} onClick={handleSubmit}>
               {busy && <Loader2 size={16} className="animate-spin" />}
-              {existing ? "Lanjutkan dengan naskah ini" : "Kunci Formulir"} <ArrowRight size={16} />
+              {existing ? "Lanjut ke Rujukan Bab IV–V" : "Kunci Formulir"} <ArrowRight size={16} />
             </Button>
             <ButtonLink variant="text" href="/proyek">
               Beranda wizard

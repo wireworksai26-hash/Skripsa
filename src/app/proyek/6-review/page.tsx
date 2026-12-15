@@ -13,6 +13,8 @@ import { FrontMatterCard } from "@/components/review/frontmatter-card";
 import { ShareCard } from "@/components/review/share-card";
 import { SimilarityCard } from "@/components/review/similarity-card";
 import { BibliographyCard } from "@/components/review/bibliography-card";
+import { DocxPreview } from "@/components/review/docx-preview";
+import { PhotoRevisionCard } from "@/components/review/photo-revision-card";
 import { RevisePanel } from "@/components/review/revise-panel";
 import { missingCoverFields } from "@/lib/cover";
 import { useProfile, useProject } from "@/lib/store";
@@ -22,6 +24,7 @@ import { cn, countWords } from "@/lib/utils";
 import {
   BadgeCheck,
   Download,
+  Eye,
   FileCheck2,
   GraduationCap,
   Loader2,
@@ -44,6 +47,7 @@ export default function ReviewPage() {
   const [numbering, setNumbering] = useState<"decimal" | "alpha">("decimal");
   const [includeEmpty, setIncludeEmpty] = useState(false);
   const [exportName, setExportName] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -78,7 +82,7 @@ export default function ReviewPage() {
     setExporting(true);
     try {
       const { exportDocx } = await import("@/lib/export-docx");
-      const name = await exportDocx(project, { numbering, profile, includeEmpty });
+      const name = await exportDocx(project, { numbering, profile, includeEmpty, ...(cont ? { chaptersOnly: ["4", "5"] } : {}) });
       setExportName(name);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ekspor gagal");
@@ -87,14 +91,17 @@ export default function ReviewPage() {
     }
   };
 
-  const filled = project.sections.filter((s) => countWords(s.content) > 0).length;
-  const emptyChapters = Array.from(new Set(project.sections.map((s) => s.chapterCode))).filter(
-    (c) => !project.sections.some((s) => s.chapterCode === c && countWords(s.content) > 0)
+  const cont = project.sourceMode === "EXISTING"; // sudah sempro: sampul, daftar isi, dan Bab I-III milik pengguna, tidak diganggu
+  const scoped = cont ? project.sections.filter((s) => ["4", "5"].includes(s.chapterCode)) : project.sections;
+  const filled = scoped.filter((s) => countWords(s.content) > 0).length;
+  const emptyChapters = Array.from(new Set(scoped.map((s) => s.chapterCode))).filter(
+    (c) => !scoped.some((s) => s.chapterCode === c && countWords(s.content) > 0)
   );
   const doneCount = [advisor, examiner, guardrail].filter((r) => r?.done).length;
 
   return (
     <div className="space-y-6">
+      {previewing && <DocxPreview project={project} opts={{ numbering, profile, includeEmpty, ...(cont ? { chaptersOnly: ["4", "5"] } : {}) }} onClose={() => setPreviewing(false)} />}
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <Pill tone="midnight">
@@ -123,9 +130,12 @@ export default function ReviewPage() {
               <option value="alpha">A., B., C.</option>
             </select>
           </label>
+          <Button variant="ghost" onClick={() => setPreviewing(true)}>
+            <Eye size={15} /> Pratinjau
+          </Button>
           <Button variant="ghost" onClick={doExport} disabled={exporting}>
             {exporting ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-            Ekspor draf .docx
+            {cont ? "Ekspor Bab IV–V .docx" : "Ekspor draf .docx"}
           </Button>
           <Button variant="text" onClick={() => router.push("/proyek/4-draf")}>
             Kembali menyunting draf
@@ -141,7 +151,12 @@ export default function ReviewPage() {
             Sertakan bab yang belum ditulis sebagai judul kosong
           </label>
         )}
-        {profile && missingCoverFields(profile).length > 0 && (
+        {cont && (
+          <p className="mt-3 text-[12.5px] text-black/55">
+            Mode lanjut: berkas hanya berisi Bab IV–V beserta daftar pustakanya. Sampul, daftar isi, dan Bab I–III tidak disertakan; tempel ke dokumen Anda yang sudah ada.
+          </p>
+        )}
+        {!cont && profile && missingCoverFields(profile).length > 0 && (
           <p className="mt-3 text-[12.5px] text-black/55">
             Sampul memuat garis isian kosong untuk: {missingCoverFields(profile).join(", ")}.{" "}
             <Link href="/profil" className="font-medium text-brand underline underline-offset-2">
@@ -194,6 +209,8 @@ export default function ReviewPage() {
         </AccentCard>
       </div>
 
+      <PhotoRevisionCard project={project} />
+
       <RevisePanel key={project.reviews.map((r) => `${r.agent}${r.done}${r.notes.length}`).join()} project={project} />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -201,7 +218,7 @@ export default function ReviewPage() {
         <SimilarityCard />
       </div>
 
-      <FrontMatterCard />
+      {!cont && <FrontMatterCard />}
 
       <AppendixCard />
 

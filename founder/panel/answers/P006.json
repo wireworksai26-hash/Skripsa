@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Uang saku saya pas-pasan dan saya biasa minta tolong teman atau senior dulu. Saya cuma akan pakai versi gratisnya; kalau buntu baru saya pikir bayar, itu pun cuma sekali.",
+  "objection": "Dosen belum tentu menerima hasil hitungan dari aplikasi, dan saya tetap harus bisa menjelaskan angkanya sendiri di depan dosen.",
+  "would_change_my_mind": "Kalau gratisnya cukup untuk seluruh Bab IV, atau kalau saya sudah mentok dan tidak ada teman yang bisa membantu sebelum deadline bimbingan.",
+  "price_too_cheap": 15000,
+  "price_cheap": 40000,
+  "price_expensive": 90000,
+  "price_too_expensive": 130000
+}

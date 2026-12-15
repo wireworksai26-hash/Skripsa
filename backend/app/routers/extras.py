@@ -13,6 +13,7 @@ from app.services import abstracts, citation_audit, citation_ledger, foundationa
 from app.services.agents import documents
 from app.services.agents.documents import GenerationError
 import secrets
+from app.services import plans
 
 router = APIRouter(prefix="/theses", tags=["extras"])
 activity_router = APIRouter(tags=["extras"])
@@ -35,6 +36,7 @@ class FrontIn(BaseModel):
 
 @router.post("/{thesis_id}/front-matter/generate")
 async def generate_front(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "front_matter")
     limit_user(thesis.user_id, "front-generate", 20, 60)
     try:
         data, provider = await documents.generate_front_matter(thesis, db)
@@ -47,6 +49,7 @@ async def generate_front(thesis: Thesis = Depends(owned_thesis), db: Session = D
 
 @router.put("/{thesis_id}/front-matter")
 def save_front(payload: FrontIn, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "front_matter")
     thesis.front_json = payload.model_dump()
     db.commit()
     return {"front": thesis.front_json}
@@ -65,6 +68,7 @@ class AppendixItem(BaseModel):
 
 @router.post("/{thesis_id}/appendices/generate")
 async def generate_appendices(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "front_matter")
     limit_user(thesis.user_id, "appendices-generate", 20, 60)
     try:
         data, provider = await documents.generate_appendices(thesis, db)
@@ -77,6 +81,7 @@ async def generate_appendices(thesis: Thesis = Depends(owned_thesis), db: Sessio
 
 @router.put("/{thesis_id}/appendices")
 def save_appendices(payload: list[AppendixItem] = Body(..., max_length=6), thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "front_matter")
     out = []
     for i, a in enumerate(payload[:6], start=1):
         d = a.model_dump()
@@ -104,6 +109,7 @@ def _ref_dict(c: Citation) -> dict:
 
 @router.post("/{thesis_id}/citations/import")
 def import_refs(payload: ImportRefsIn, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "bib_io")
     limit_user(thesis.user_id, "import-refs", 10, 60)
     parsed = refs_io.parse_references(payload.text)
     if not parsed:
@@ -241,6 +247,7 @@ async def citation_ledger_verify(payload: VerifyIn, thesis: Thesis = Depends(own
 
 @router.get("/{thesis_id}/citations/export")
 def export_refs(format: str = "bibtex", selected_only: bool = True, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "bib_io")
     rows = db.query(Citation).filter(Citation.thesis_id == thesis.thesis_id).all()
     if selected_only and thesis.selected_ref_ids:
         rows = [c for c in rows if c.citation_id in thesis.selected_ref_ids]
@@ -260,6 +267,7 @@ class DefenseIn(BaseModel):
 
 @router.post("/{thesis_id}/defense/evaluate")
 async def defense_evaluate(payload: DefenseIn, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "defense")
     limit_user(thesis.user_id, "defense-evaluate", 20, 60)
     try:
         result, provider = await documents.evaluate_defense(thesis, db, payload.question, payload.answer)
@@ -270,11 +278,13 @@ async def defense_evaluate(payload: DefenseIn, thesis: Thesis = Depends(owned_th
 
 @router.get("/{thesis_id}/similarity")
 def similarity(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "similarity")
     return insights.similarity_report(thesis, db)
 
 
 @router.post("/{thesis_id}/slides/plan")
 async def slides_plan(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "slides")
     limit_user(thesis.user_id, "slides-plan", 6, 600)
     try:
         slides, provider = await documents.generate_slide_plan(thesis, db)
@@ -295,6 +305,7 @@ def integrity_ai_style(thesis: Thesis = Depends(owned_thesis)):
 
 @router.post("/{thesis_id}/integrity/web")
 async def integrity_web(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "similarity")
     limit_user(thesis.user_id, "integrity-web", 4, 600)
     selected = [c for c in db.query(Citation).filter(Citation.thesis_id == thesis.thesis_id).all() if c.citation_id in (thesis.selected_ref_ids or [])]
     try:
@@ -305,6 +316,7 @@ async def integrity_web(thesis: Thesis = Depends(owned_thesis), db: Session = De
 
 @router.get("/{thesis_id}/sections/{section_code}/versions")
 def section_versions(section_code: str, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "versions")
     rows = (
         db.query(SectionVersion)
         .filter(SectionVersion.thesis_id == thesis.thesis_id, SectionVersion.section_code == section_code)
@@ -319,6 +331,7 @@ def section_versions(section_code: str, thesis: Thesis = Depends(owned_thesis), 
 
 @router.post("/{thesis_id}/share")
 def create_share(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "share")
     limit_user(thesis.user_id, "share-create", 30, 60)
     if not thesis.share_token:
         thesis.share_token = secrets.token_urlsafe(24)

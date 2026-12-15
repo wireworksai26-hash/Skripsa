@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Data saya masih di kertas lab dan sidang sudah dekat, jadi menghitung ulang berhari-hari itu yang bikin pusing. Kalau Rp79.000 bisa memangkas itu dan hitungannya bisa saya cocokkan dengan Excel, saya rasa worth it, apalagi sudah ada coba gratis dulu.",
+  "objection": "Saya belum yakin dosen pembimbing mau menerima tabel dan kutipan dari aplikasi ini; garansi hanya menjamin hitungannya benar, bukan diterima dosen.",
+  "would_change_my_mind": "Kalau hasil coba gratis di data saya sendiri cocok dengan hitungan Excel dan rumusnya bisa saya tunjukkan ke dosen tanpa malu.",
+  "price_too_cheap": 20000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Uang saku saya cuma sekitar Rp1,97 juta sebulan, jadi Rp149.000 itu lumayan, apalagi belum ada teman atau senior yang pernah pakai dan lulus. Saya mungkin coba gratis dulu untuk 1 set data, tapi belum mau bayar.",
+  "objection": "Takut hasil hitungannya salah lalu ditolak dosen. Garansi perbaikan gratis atau uang kembali itu tidak menolong kalau Bab 4 sudah terlanjur ditolak dosen. Saya juga tidak tahu apakah dosen saya menerima tabel dari alat seperti ini.",
+  "would_change_my_mind": "Ada teman angkatan atau senior Teknik Sipil yang sudah pakai dan skripsinya lulus, plus contoh hasil hitung (kuat tekan beton atau CBR) yang bisa saya cocokkan dengan hitungan manual saya.",
+  "price_too_cheap": 29000,
+  "price_cheap": 59000,
+  "price_expensive": 149000,
+  "price_too_expensive": 250000
+}

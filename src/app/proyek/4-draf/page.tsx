@@ -95,13 +95,16 @@ export default function DrafPage() {
 
   const pickedTitle = project.titles.find((t) => t.id === project.pickedTitleId)?.text ?? project.form.topic;
   const selectedRefs = project.references.filter((r) => project.selectedRefIds.includes(r.id));
-  const current = groups.find((g) => g.code === chapterCode) ?? groups.find((g) => g.sections.some(emptyDraft)) ?? groups[0];
-  const currentIdx = current ? groups.indexOf(current) : -1;
-  const nextGroup = currentIdx >= 0 ? groups[currentIdx + 1] : undefined;
+  const cont = project.sourceMode === "EXISTING"; // lanjut setelah sempro: Bab I-III milik pengguna, hanya Bab IV-V yang dikerjakan di sini
+  const ownChapter = (code: string) => cont && ["1", "2", "3"].includes(code);
+  const shown = cont ? groups.filter((g) => ["4", "5"].includes(g.code)) : groups;
+  const current = shown.find((g) => g.code === chapterCode) ?? shown.find((g) => g.sections.some(emptyDraft)) ?? shown[0];
+  const currentIdx = current ? shown.indexOf(current) : -1;
+  const nextGroup = currentIdx >= 0 ? shown[currentIdx + 1] : undefined;
   const active = current?.sections.find((s) => s.sectionCode === activeCode) ?? current?.sections[0];
 
-  const totalWords = groups.reduce((a, g) => a + g.words, 0);
-  const totalTarget = groups.reduce((a, g) => a + g.target, 0);
+  const totalWords = shown.reduce((a, g) => a + g.words, 0);
+  const totalTarget = shown.reduce((a, g) => a + g.target, 0);
   const providers = [...new Set(unique.map((s) => s.provider).filter(Boolean))];
   const importedCount = unique.filter((s) => s.origin === "IMPORTED" && countWords(s.content) > 0).length;
   const busy = !!progress;
@@ -114,14 +117,14 @@ export default function DrafPage() {
     setViewer(null);
   };
 
-  const generateMany = async (list: Section[], overwrite: Set<string> = new Set(), extend = false) => {
+  const generateMany = async (list: Section[], overwrite: Set<string> = new Set(), extend = false, append = false) => {
     setError(null);
     setProgress({ done: 0, total: list.length, code: list[0]?.sectionCode ?? "" });
     for (let i = 0; i < list.length; i++) {
       setActiveCode(list[i].sectionCode);
       setProgress({ done: i, total: list.length, code: list[i].sectionCode });
       try {
-        await generateSection(list[i].sectionCode, overwrite.has(list[i].sectionCode), extend);
+        await generateSection(list[i].sectionCode, overwrite.has(list[i].sectionCode), extend, append);
       } catch (e) {
         setError(`Subbab ${list[i].sectionCode} gagal: ${e instanceof Error ? e.message : e}`);
         break;
@@ -132,9 +135,14 @@ export default function DrafPage() {
 
   // Pembuatan massal tidak pernah menyentuh tulisan pengguna; menimpa satu subbab butuh konfirmasi tersendiri.
   const missing = current ? current.sections.filter((s) => s.origin !== "IMPORTED" && emptyDraft(s)) : [];
-  const regenerable = current ? current.sections.filter((s) => s.origin !== "IMPORTED") : [];
+  const regenerable = current && !ownChapter(current.code) ? current.sections.filter((s) => s.origin !== "IMPORTED") : [];
+  const resultsMissing = cont ? unique.filter((s) => ["4", "5"].includes(s.chapterCode) && s.origin !== "IMPORTED" && emptyDraft(s)).sort((a, b) => a.sectionCode.localeCompare(b.sectionCode, undefined, { numeric: true })) : [];
 
   const generateChapter = () => generateMany(missing);
+  const generateResults = () => {
+    setChapterCode("4");
+    return generateMany(resultsMissing);
+  };
 
   const regenerateChapter = async () => {
     if (!current) return;
@@ -154,6 +162,8 @@ export default function DrafPage() {
 
   // Perpanjang draf yang kurang dari target tanpa menulis ulang dari nol (aman: versi lama tersimpan di riwayat).
   const isShort = (s: Section) => s.targetWords > 0 && countWords(s.content) >= 30 && countWords(s.content) < s.targetWords * 0.85;
+  // Tambah paragraf baru DI BAWAH naskah yang ada; isi lama tidak disentuh, rujukan yang belum dipakai didahulukan.
+  const appendOne = (sec: Section) => generateMany([sec], new Set(), false, true);
   const extendOne = (sec: Section) => generateMany([sec], sec.origin === "IMPORTED" ? new Set([sec.sectionCode]) : new Set(), true);
 
   const onEdit = (code: string, content: string) => {
@@ -181,6 +191,20 @@ export default function DrafPage() {
           Klik penanda sitasi di naskah untuk membuka PDF dengan kalimat rujukan yang disorot kuning.
         </p>
 
+        {cont && (
+          <div className="mt-4 rounded-btn border border-brand/30 bg-sky-tint p-3 text-[13px] text-black/75">
+            <p className="font-medium text-brand">Mode lanjut setelah sempro</p>
+            <p className="mt-0.5">
+              Bab I–III adalah naskah Anda dan tidak diubah oleh pembuatan massal. Bab IV memakai data penelitian dari Langkah 5 (tabel hasil, hitungan, dan temuan);
+              Bab V merangkum jawaban atas rumusan masalah di Bab I. Tanpa data, Bab IV akan menandai bagian yang perlu Anda isi, bukan mengarang angka.
+            </p>
+            <Button className="mt-2" size="sm" onClick={generateResults} disabled={!canGenerate || resultsMissing.length === 0}>
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Wand2 size={14} />}
+              {resultsMissing.length > 0 ? `Buat Bab IV dan V sekaligus (${resultsMissing.length} subbab kosong)` : "Bab IV dan V sudah terisi"}
+            </Button>
+          </div>
+        )}
+
         {selectedRefs.length === 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-btn border border-vermillion/30 bg-vermillion/5 p-3 text-[13px] text-vermillion">
             <AlertTriangle size={15} className="shrink-0" />
@@ -195,9 +219,9 @@ export default function DrafPage() {
           <div>
             <Label htmlFor="chapter">Bab yang dikerjakan</Label>
             <Select id="chapter" value={current?.code ?? ""} onChange={(e) => pickChapter(e.target.value)} disabled={busy}>
-              {groups.map((g) => (
+              {shown.map((g) => (
                 <option key={g.code} value={g.code}>
-                  {`BAB ${roman(g.code)}${g.title ? ` · ${g.title}` : ""} — ${g.filled}/${g.sections.length} subbab terisi, ${g.words.toLocaleString("id-ID")} kata`}
+                  {`BAB ${roman(g.code)}${g.title ? ` · ${g.title}` : ""}${ownChapter(g.code) ? " (naskah Anda)" : ""} — ${g.filled}/${g.sections.length} subbab terisi, ${g.words.toLocaleString("id-ID")} kata`}
                 </option>
               ))}
             </Select>
@@ -244,7 +268,7 @@ export default function DrafPage() {
 
         <div className="mt-4">
           <div className="flex items-center justify-between text-[12px] text-black/55">
-            <span>Progres seluruh naskah</span>
+            <span>{cont ? "Progres Bab IV–V" : "Progres seluruh naskah"}</span>
             <span>
               {totalWords.toLocaleString("id-ID")} / {totalTarget.toLocaleString("id-ID")} kata
             </span>
@@ -315,8 +339,22 @@ export default function DrafPage() {
                     }}
                   >
                     {generating ? <Loader2 size={13} className="animate-spin" /> : words === 0 ? <Wand2 size={13} /> : <RefreshCw size={13} />}
-                    {generating ? "Membuat…" : words === 0 ? "Buat subbab ini" : "Buat ulang"}
+                    {generating ? "Membuat…" : words === 0 ? "Buat subbab ini" : "Timpa dengan draf baru"}
                   </Button>
+                  {words >= 30 && s.appendable !== false && (
+                    <Button
+                      className="ml-2"
+                      size="sm"
+                      variant="primary"
+                      disabled={!canGenerate || generating}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void appendOne(s);
+                      }}
+                    >
+                      <Plus size={13} /> Tambah di bawah
+                    </Button>
+                  )}
                   {isShort(s) && (
                     <Button
                       className="ml-2"
@@ -346,6 +384,7 @@ export default function DrafPage() {
             onEditToggle={() => setEditing((v) => !v)}
             onRegenerate={() => regenerateOne(active)}
             onExtend={isShort(active) ? () => extendOne(active) : undefined}
+            onAppend={countWords(active.content) >= 30 && active.appendable !== false ? () => appendOne(active) : undefined}
             onChange={(content) => onEdit(active.sectionCode, content)}
             onOpenPdf={(citationId, snippet) => setViewer({ citationId, snippet })}
             openCitationId={viewer?.citationId}
@@ -385,6 +424,7 @@ function DocPanel({
   onEditToggle,
   onRegenerate,
   onExtend,
+  onAppend,
   onChange,
   onOpenPdf,
   openCitationId,
@@ -396,6 +436,7 @@ function DocPanel({
   onEditToggle: () => void;
   onRegenerate: () => void;
   onExtend?: () => void;
+  onAppend?: () => void;
   onChange: (content: string) => void;
   onOpenPdf: (citationId: string, snippet: string) => void;
   openCitationId?: string;
@@ -414,13 +455,18 @@ function DocPanel({
             <Button variant="text" size="sm" onClick={onEditToggle} aria-label="Mode edit">
               <Pencil size={14} />
             </Button>
+            {onAppend && (
+              <Button variant="primary" size="sm" onClick={onAppend} disabled={!canGenerate} aria-label="Tambah paragraf baru di bawah naskah">
+                <Plus size={14} /> Tambah di bawah
+              </Button>
+            )}
             {onExtend && (
               <Button variant="primary" size="sm" onClick={onExtend} disabled={!canGenerate} aria-label="Tambah kata sampai target">
                 <Plus size={14} /> Tambah kata
               </Button>
             )}
             <Button variant={section.content.trim() ? "ghost" : "primary"} size="sm" onClick={onRegenerate} disabled={!canGenerate} aria-label="Buat ulang draf">
-              <RefreshCw size={14} /> {section.content.trim() ? "Buat ulang" : "Buat subbab ini"}
+              <RefreshCw size={14} /> {section.content.trim() ? "Timpa" : "Buat subbab ini"}
             </Button>
           </div>
         </div>

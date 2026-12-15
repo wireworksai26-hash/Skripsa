@@ -3,10 +3,13 @@ from sqlalchemy import exc as sa_exc
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
+from app.services.agents.structured import appendable
+from app.services import plans
 from app.core.deps import auth_required, owned_thesis
 from app.models.models import Citation, Thesis, ThesisSection, TitleOption
 from app.schemas.schemas import CitationIn, CitationOut, SectionOut, SectionPatch, ThesisIn, ThesisPatch
 from app.routers.stats import table_out
+from app.services.disciplines import DISCIPLINES
 from sqlalchemy.orm import object_session
 
 from app.services.templates import LANGUAGES, localize_template, resolve_template, suggest_template_id, template_exists
@@ -24,7 +27,8 @@ def _thesis_out(t: Thesis) -> dict:
         "thesis_id": t.thesis_id,
         "title": t.title,
         "research_method": t.research_method,
-        "domain_category": t.domain_category,
+        "domain_category": t.field,
+        "plan": t.plan or "FREE",
         "degree_level": t.degree_level,
         "language": t.language or "id",
         "campus_template_id": t.campus_template_id,
@@ -57,6 +61,7 @@ def _thesis_out(t: Thesis) -> dict:
                 "target_words": s.target_words,
                 "version_number": s.version_number,
                 "origin": s.origin or "GENERATED",
+                "appendable": appendable(s.section_title, s.chapter_code),
             }
             for s in t.sections
         ],
@@ -110,6 +115,7 @@ def create_thesis(
     user=Depends(auth_required),
     db: Session = Depends(get_db),
 ):
+    plans.require_free_slot(db, user.user_id)
     template_id = payload.template_id or suggest_template_id(payload.method, payload.degree_level)
     if not template_exists(db, template_id, user.user_id):
         raise HTTPException(422, "Templat tidak dikenal atau bukan milik Anda")
@@ -122,6 +128,7 @@ def create_thesis(
         title=(payload.existing_title or payload.topic).strip(),
         research_method=payload.method if payload.method in ("KUANTITATIF", "KUALITATIF", "MIXED_METHODS", "RND") else "KUANTITATIF",
         domain_category=payload.domain if payload.domain in ("INFORMATIKA", "ENGLISH_EDUCATION", "UMUM") else "UMUM",
+        discipline=payload.domain if payload.domain in DISCIPLINES else None,
         degree_level=payload.degree_level,
         language=language,
         campus_template_id=template_id,
@@ -191,7 +198,7 @@ def _summary(t: Thesis) -> dict:
         "title": t.title,
         "status": t.status,
         "source_mode": t.source_mode or "NEW",
-        "domain": t.domain_category,
+        "domain": t.field,
         "method": t.research_method,
         "degree_level": t.degree_level,
         "template_id": t.campus_template_id,
@@ -288,6 +295,7 @@ def list_sections(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(
             target_words=r.target_words,
             version_number=r.version_number,
             origin=r.origin or "GENERATED",
+            appendable=appendable(r.section_title, r.chapter_code),
         )
         for r in rows
     ]
@@ -327,6 +335,7 @@ def add_citations(
     if len(items) > MAX_CITATION_BATCH:
         raise HTTPException(413, f"Maksimal {MAX_CITATION_BATCH} rujukan per permintaan")
     existing_count = db.query(Citation).filter(Citation.thesis_id == thesis.thesis_id).count()
+    plans.require_ref_quota(thesis, existing_count + len(items))
     if existing_count + len(items) > MAX_CITATIONS:
         raise HTTPException(422, f"Maksimal {MAX_CITATIONS} rujukan per skripsi")
     out = []

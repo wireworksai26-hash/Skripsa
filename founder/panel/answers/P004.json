@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Kayaknya berguna, tapi saya sudah bisa pakai ChatGPT dan Excel buat ngecek hitungan, dan uang saku saya tidak banyak. Lagi pula paket ini paling siap untuk Teknik Sipil dan uji statistik, sedangkan saya Informatika, jadi saya belum tahu apakah ini cocok buat saya.",
+  "objection": "Kalau angka dari alat ini ternyata beda dengan Excel atau dosen tanya dasar rumusnya, saya yang kena di bimbingan, bukan alatnya.",
+  "would_change_my_mind": "Kalau jurusan Informatika sudah didukung dan hasil uji coba gratisnya bisa dicocokkan dengan Excel tanpa ribet.",
+  "price_too_cheap": 15000,
+  "price_cheap": 35000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

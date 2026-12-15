@@ -6,7 +6,7 @@ import { Pill } from "@/components/ui/pill";
 import { useAuth, useProject } from "@/lib/store";
 import { METHOD_LABEL } from "@/lib/types";
 import { countWords } from "@/lib/utils";
-import { BookMarked, FilePlus2, History, LogOut, MoreVertical, Server, Trash2, UserRound } from "lucide-react";
+import { BookMarked, FilePlus2, History, LogOut, MoreVertical, Server, Trash2, UserRound, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -89,6 +89,12 @@ export function AppHeader() {
               </Pill>
             )}
             <ThemeButton />
+            {project && (
+              <Link href="/proyek/paket" className={iconLink} aria-label="Paket dan pembayaran">
+                <Wallet size={16} />
+                <span className="hidden sm:inline">Paket</span>
+              </Link>
+            )}
             <Link href="/riwayat" className={iconLink} aria-label="Riwayat proyek">
               <History size={16} />
               <span className="hidden sm:inline">Riwayat</span>

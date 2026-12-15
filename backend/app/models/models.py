@@ -56,6 +56,12 @@ class Thesis(Base):
     title = Column(Text, nullable=False)
     research_method = Column(String(50), nullable=False)
     domain_category = Column(String(100), nullable=False)
+    # Jurusan khusus di dalam kategori luas (mis. TEKNIK_SIPIL). Kolom terpisah karena batasan CHECK domain_category
+    # pada basis data lama tidak bisa diubah; kolom baru ditambahkan otomatis saat aplikasi dimulai.
+    discipline = Column(String(40), nullable=True)
+    # Paket yang sudah dibayar untuk proyek ini: NULL/"FREE", "BASIC", atau "PREMIUM". photo_reads = jumlah foto yang sudah dibaca.
+    plan = Column(String(10), nullable=True)
+    photo_reads = Column(Integer, nullable=False, default=0, server_default="0")
     degree_level = Column(String(2), default="S1")
     # Bahasa naskah skripsi: "id" = Bahasa Indonesia, "en" = English (isi, judul bab, dan ekspor).
     language = Column(String(2), nullable=False, default="id", server_default="id")
@@ -91,6 +97,11 @@ class Thesis(Base):
     tables = relationship(
         "ThesisTable", back_populates="thesis", cascade="all, delete-orphan", order_by="ThesisTable.created_at"
     )
+
+    @property
+    def field(self) -> str:
+        """Jurusan yang dipakai di seluruh aplikasi: jurusan khusus bila ada, kalau tidak kategori luas."""
+        return self.discipline or self.domain_category
 
 
 class Citation(Base):
@@ -260,3 +271,24 @@ class ResearchData(Base):
     content = Column(Text, nullable=False, default="")
     analysis_json = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class Payment(Base):
+    """Tagihan QRIS per proyek. Status: pending -> active (bukti diterima, paket aktif) atau rejected/expired."""
+
+    __tablename__ = "payments"
+    __table_args__ = (Index("ix_payments_proof_hash", "proof_hash"),)
+
+    payment_id = Column(String(36), primary_key=True, default=uuid)
+    user_id = Column(String(36), ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    thesis_id = Column(String(36), ForeignKey("theses.thesis_id", ondelete="SET NULL"), nullable=True, index=True)
+    plan = Column(String(10), nullable=False)  # BASIC | PREMIUM
+    base_amount = Column(Integer, nullable=False)  # harga paket (sudah termasuk promo), tanpa kode unik
+    amount = Column(Integer, nullable=False)  # nominal di QRIS = base_amount + kode unik
+    promo = Column(Boolean, nullable=False, default=False, server_default="0")
+    status = Column(String(10), nullable=False, default="pending", server_default="pending")
+    verified = Column(Boolean, nullable=False, default=False, server_default="0")  # True bila bacaan bukti cocok
+    note = Column(String(300), nullable=True)
+    proof_hash = Column(String(64), nullable=True)  # sha256 bukti; gambarnya tidak disimpan
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    paid_at = Column(DateTime(timezone=True), nullable=True)

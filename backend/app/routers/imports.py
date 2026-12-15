@@ -45,3 +45,21 @@ async def extract_title(payload: TitleIn, user: User = Depends(auth_required)):
 
     data, provider = await extract_from_title(payload.title)
     return {**data, "provider": provider}
+
+
+class BriefTextIn(BaseModel):
+    text: str = Field(min_length=200, max_length=600_000)
+    title: str = Field(default="", max_length=600)
+
+
+@router.post("/extract-brief")
+async def extract_brief_from_text(payload: BriefTextIn, user: User = Depends(auth_required)):
+    """Isi judul, variabel, subjek, dan kerangka penelitian dari naskah yang diunggah. Hanya saran berkutipan; tidak ada yang disimpan."""
+    from app.services.agents.manuscript_facts import extract_brief
+    from app.services.llm import LLMUnavailable
+
+    limit_user(user.user_id, "import-brief", 10, 60)
+    try:
+        return await extract_brief(payload.text, payload.title)
+    except LLMUnavailable as exc:
+        raise HTTPException(503, str(exc))

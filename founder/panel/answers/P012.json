@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Bab IV aku harus kelar sebelum bimbingan bulan depan dan hitungan uji lab aku masih berantakan. Kalau cuma Rp49.000 untuk satu jenis uji yang benar-benar kepake, aku mungkin bayar, asal aku sudah cek dulu hasil gratisnya.",
+  "objection": "Aku nggak tahu apakah dosen pembimbing aku mau nerima hasil dari aplikasi. Garansinya bilang dosen pasti nggak diterima, jadi aku tetap harus ngecek sendiri di Excel.",
+  "would_change_my_mind": "Kalau dosen pembimbingku bilang langsung bahwa dia nggak mau hasil dari aplikasi, atau kalau sitasi yang keluar ternyata ada yang nggak ada di Crossref.",
+  "price_too_cheap": 15000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

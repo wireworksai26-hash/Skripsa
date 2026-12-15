@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Rp149 ribu itu hampir seperlima belas uang bulananku, dan hitungan beton atau CBR sebenarnya bisa kukerjakan sendiri di Excel yang gratis. Paling aku coba yang gratis dulu, tapi belum tentu bayar.",
+  "objection": "Takut dosen atau kampus menganggap ini AI atau plagiat, dan aku nggak mau bayar sebesar itu kalau dosen penguji malah mempermasalahkan cara hitungnya.",
+  "would_change_my_mind": "Harga turun ke kisaran Rp75 ribuan atau bisa dicicil, plus bukti jelas bahwa tabel dan rumusnya sama dengan format yang dipakai dosen teknik sipil, jadi aman kalau ditanya saat bimbingan.",
+  "price_too_cheap": 20000,
+  "price_cheap": 50000,
+  "price_expensive": 90000,
+  "price_too_expensive": 130000
+}

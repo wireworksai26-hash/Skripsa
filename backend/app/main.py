@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.config import settings
 from app.core.db import init_db
-from app.routers import auth, charts, export, account, extras, research_data, share, structure, generate, imports, revise, visuals, pdf, rag, references, review, stats, templates, theses
+from app.routers import auth, charts, civil, sondir as sondir_router, data_intake, revision_photo, billing, export, account, extras, research_data, share, structure, generate, imports, revise, visuals, pdf, rag, references, review, stats, templates, theses
 from app.services.llm import LLMUnavailable, is_configured as is_llm_configured, status as llm_status
 from app.services.scientific_api import unpaywall_enabled
 from app.services.vectorestore import FAISS_AVAILABLE
@@ -108,6 +108,11 @@ app.include_router(extras.activity_router)
 app.include_router(share.router)
 app.include_router(structure.router)
 app.include_router(research_data.router)
+app.include_router(civil.router)
+app.include_router(sondir_router.router)
+app.include_router(data_intake.router)
+app.include_router(revision_photo.router)
+app.include_router(billing.router)
 
 
 async def _probe_once(name: str, url: str, params: dict | None = None, headers: dict | None = None) -> tuple[str, int | str]:

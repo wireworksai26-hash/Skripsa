@@ -154,7 +154,7 @@ export default function RiwayatPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           {isActive && <Pill tone="blue">Sedang dibuka</Pill>}
-                          <Pill tone={p.source_mode === "EXISTING" ? "coral" : "basic"}>{p.source_mode === "EXISTING" ? "Naskah sendiri" : "Dari awal"}</Pill>
+                          <Pill tone={p.source_mode === "EXISTING" ? "coral" : "basic"}>{p.source_mode === "EXISTING" ? "Lanjut Bab IV–V" : "Riset Bab I–V"}</Pill>
                           <Pill>{METHOD_LABEL[p.method]} · {p.degree_level}</Pill>
                           <Pill>{DOMAIN_LABEL[p.domain]}</Pill>
                           <Score label="Pembimbing" value={p.review.advisor} />

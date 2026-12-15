@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "timing",
+  "reason": "Bab 4 saya harus masuk bimbingan dalam dua minggu dan datanya masih di lembar tulisan tangan dan Excel, jadi menghemat berhari-hari itu lebih berharga buat saya. Harga perkenalan Rp79.000 untuk satu paket masih bisa saya sisihkan dari uang saku, tapi saya cuma mau beli setelah hasil coba gratis saya cocok dengan Excel.",
+  "objection": "Dosen pembimbing saya pasti menanyakan dari mana angkanya dan apakah rumusnya bisa dipertanggungjawabkan, dan Skripsa sendiri bilang tidak menjanjikan dosen akan menerima. Kalau bimbingan saya ditolak gara-gara hasil ini, uang dan waktu saya habis percuma.",
+  "would_change_my_mind": "Contoh hasil yang sudah diterima dosen atau kampus lain, dan contoh hitung langkah demi langkah yang saya bisa cocokkan dengan Excel tanpa perlu daftar dulu.",
+  "price_too_cheap": 15000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

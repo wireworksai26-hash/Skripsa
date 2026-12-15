@@ -52,6 +52,7 @@ export default function RujukanPage() {
   const searchReferences = useProject((s) => s.searchReferences);
   const selectAllRefs = useProject((s) => s.selectAllRefs);
   const selectRecentRefs = useProject((s) => s.selectRecentRefs);
+  const continueMode = project?.sourceMode === "EXISTING";
   const [recentOnly, setRecentOnly] = useState(false);
   const [recentMsg, setRecentMsg] = useState<string | null>(null);
 
@@ -96,15 +97,16 @@ export default function RujukanPage() {
           </Pill>
           <Pill>{selected.length}/15 terpilih</Pill>
         </div>
-        <h1 className="t-heading mt-4">Tarik & verifikasi rujukan ilmiah nyata</h1>
+        <h1 className="t-heading mt-4">{continueMode ? "Rujukan pembanding untuk Bab IV–V" : "Tarik & verifikasi rujukan ilmiah nyata"}</h1>
         <p className="t-serif-lede mt-2 text-graphite">
-          Literature Agent menarik artikel jurnal dari basis data publik gratis. Abstrak tiap artikel
-          bisa Anda buka, dan DOI aktif mudah diuji ulang oleh dosen pembimbing.
+          {continueMode
+            ? "Bab I–III Anda sudah punya landasan teori. Yang dicari sekarang penelitian terdahulu yang melaporkan hasil, supaya temuan Anda bisa dibandingkan di pembahasan (Bab IV) dan dikaitkan di kesimpulan (Bab V). Artikel teori atau tinjauan dinilai lebih rendah, dan pencarian dibatasi 5 tahun terakhir."
+            : "Literature Agent menarik artikel jurnal dari basis data publik gratis. Abstrak tiap artikel bisa Anda buka, dan DOI aktif mudah diuji ulang oleh dosen pembimbing."}
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button onClick={run} disabled={loading}>
             {loading ? <Loader2 size={16} className="animate-spin" /> : <Search size={15} />}
-            {fetched ? "Tarik ulang" : "Tarik 10-15 artikel"}
+            {fetched ? "Tarik ulang" : continueMode ? "Tarik pembanding Bab IV–V" : "Tarik 10-15 artikel"}
           </Button>
           {project.references.length > 0 && (
             <>
@@ -146,7 +148,7 @@ export default function RujukanPage() {
         )}
       </Card>
 
-      <FoundationalCard />
+      {!continueMode && <FoundationalCard />}
 
       <RefsIoCard />
 
@@ -184,7 +186,7 @@ export default function RujukanPage() {
       {project.references.length > 0 && (
         <div className="flex justify-end">
           <Button size="lg" onClick={() => router.push("/proyek/4-draf")}>
-            Lanjut: Daftar Draf Subbab <MoveRight size={15} />
+            {continueMode ? "Lanjut: Bab IV–V" : "Lanjut: Daftar Draf Subbab"} <MoveRight size={15} />
           </Button>
         </div>
       )}

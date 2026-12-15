@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.deps import owned_thesis
+from app.services import plans
 from app.models.models import ResearchData, Thesis, ThesisTable
 from app.routers.stats import table_out
 from app.services import research_data as rd
@@ -58,6 +59,7 @@ def list_data(thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_
 
 @router.post("/{thesis_id}/data", status_code=201)
 def add_data(payload: DataIn, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require_data_quota(thesis, db.query(ResearchData).filter(ResearchData.thesis_id == thesis.thesis_id).count())
     if db.query(ResearchData).filter(ResearchData.thesis_id == thesis.thesis_id).count() >= MAX_ITEMS:
         raise HTTPException(422, f"Maksimal {MAX_ITEMS} kumpulan data per proyek")
     d = ResearchData(thesis_id=thesis.thesis_id, title=payload.title.strip(), kind=payload.kind, content=payload.content.strip(), analysis_json=None)

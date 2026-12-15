@@ -8,8 +8,11 @@ Tiap tugas meminta *tier*; tier menentukan urutan penyedia, dan kegagalan satu p
   tier "heavy" -> tugas berat (draf subbab panjang berbasis RAG)   : NIM  -> Gemini -> Groq
 """
 
+import json
 import logging
+import os
 import re
+import time
 from dataclasses import dataclass
 from typing import Literal
 
@@ -24,6 +27,23 @@ Tier = Literal["fast", "heavy"]
 
 class LLMUnavailable(Exception):
     pass
+
+
+def _record_usage(name: str, model: str, usage: dict | None) -> None:
+    """Catat token tiap panggilan ke berkas JSONL bila SKRIPSI_USAGE_LOG diisi (opsional, mati secara bawaan).
+
+    Dasar menghitung biaya LLM per hasil (bab/paket) sebelum harga ditetapkan. Hanya angka token, tanpa isi percakapan.
+    """
+    path = os.environ.get("SKRIPSI_USAGE_LOG")
+    if not path or not usage:
+        return
+    row = {"t": round(time.time(), 1), "provider": name, "model": model,
+           "prompt_tokens": int(usage.get("prompt_tokens") or 0), "completion_tokens": int(usage.get("completion_tokens") or 0)}
+    try:
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
+    except OSError:
+        pass
 
 
 @dataclass(frozen=True)
@@ -115,6 +135,7 @@ async def _call(p: Provider, messages: list[dict], temperature: float, max_token
         res = await client.post(f"{p.base_url.rstrip('/')}/chat/completions", json=body, headers=headers)
         res.raise_for_status()
         data = res.json()
+    _record_usage(p.name, p.model, data.get("usage"))
 
     content = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
     content = re.sub(r"<think>[\s\S]*?</think>", "", content).strip()
@@ -157,6 +178,25 @@ async def llm_chat(
     tier: Tier = "heavy",
 ) -> str:
     return (await llm_chat_ex(messages, tier, temperature, max_tokens))[0]
+
+
+# Penyedia yang menerima gambar. Model NIM cadangan ("nim:...") menolak masukan multimodal (HTTP 400), jadi tidak dipakai.
+VISION_PROVIDERS = ("nim", "groq", "gemini")
+
+
+async def vision_chat_ex(prompt: str, image_b64: str, mime: str = "image/jpeg", max_tokens: int = 2500) -> tuple[str, str]:
+    """Tanya model berpenglihatan tentang satu gambar. Suhu 0 agar pembacaan angka stabil. Kembalikan (teks, penyedia)."""
+    messages = [{"role": "user", "content": [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{image_b64}"}}]}]
+    chain = [p for p in route("heavy") if p.name in VISION_PROVIDERS]
+    if not chain:
+        raise LLMUnavailable("Tidak ada penyedia berpenglihatan yang dikonfigurasi (isi kunci NIM, Groq, atau Gemini di backend/.env)")
+    failures: list[str] = []
+    for p in chain:
+        try:
+            return await _call(p, messages, 0.0, max_tokens), p.name
+        except Exception as exc:
+            failures.append(f"{p.name}: {type(exc).__name__} {str(exc)[:120]}")
+    raise LLMUnavailable("Semua penyedia gambar gagal — " + "; ".join(failures))
 
 
 def extract_json(raw: str) -> dict:

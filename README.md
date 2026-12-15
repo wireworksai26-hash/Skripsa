@@ -11,6 +11,12 @@ Generator skripsi multi-agent berbentuk PWA. Mahasiswa mengisi satu formulir, me
 - **Templat kampus**: templat nasional (kuantitatif, kualitatif, analisis dokumen, R&D, PTK, studi pustaka, S2) atau unggah PDF pedoman kampus untuk diekstrak otomatis. Struktur bab bisa disunting per proyek, termasuk subbab tingkat 3 (2.1.1).
 - **Dua bahasa naskah**: Indonesia dan Inggris, lengkap dengan judul bab dan subbab.
 - **Data penelitian sendiri untuk Bab IV**: angka diolah deterministik, teks wawancara/observasi dikodekan agen menjadi tema dengan kutipan yang diverifikasi persis.
+- **Perhitungan uji laboratorium Teknik Sipil**: foto lembar data (atau ketik) -> angka dibaca model berpenglihatan -> Anda memeriksa -> dihitung dengan rumus tetap (kuat tekan beton, analisa saringan, kadar air, batas Atterberg, CBR) -> tabel Bab IV lengkap dengan rumus dan contoh hitung. Foto tidak disimpan; sel yang tidak terbaca ditandai `?`, bukan ditebak.
+- **Data sondir dari PDF grafik**: kurva qc, JHP, dan FR dibaca langsung dari vektor PDF (tanpa model bahasa), diperiksa pengguna, lalu dihitung jadi tabel Bab IV dan daya dukung tiang (Meyerhof). Tombol "Isi dari naskah Bab I-III" menyalin lokasi, dimensi, dan kedalaman tiang yang tertulis di naskah beserta kutipannya (kutipan yang tidak ada di naskah dibuang). Bab I-III tidak pernah diubah. PDF hasil pindai ditolak; saat ini pembaca mengenali tata letak grafik ekspor Excel seperti contoh di `data_ex/`.
+- **Paket dan pembayaran QRIS**: Gratis, Basic Rp50.000, Premium Rp99.000 per proyek (promo perkenalan Rp40.000 dan Rp79.000). Fitur dikunci di server menurut paket (HTTP 402). QRIS dinamis dibuat dari QRIS statis merchant (nominal terkunci, CRC dihitung ulang); paket aktif otomatis setelah bukti bayar dikirim dan dibaca cocok (nominal, status, merchant; satu gambar hanya sekali pakai). Bila pembaca bukti tidak tersedia, paket tetap aktif dengan `verified=false` untuk dicocokkan dengan mutasi merchant.
+- **Jurusan Teknik Sipil**: dipilih saat memulai proyek; penulis Bab III-IV dan perencana visual memakai panduan khusus (tanpa mengarang nomor standar atau angka uji, memakai `[DATA: ...]`). Disimpan di kolom `discipline`, bukan `domain_category`, karena batasan CHECK pada basis data lama.
+- **Data awal proyek**: pada "Lanjutkan yang sudah ada" bisa memasukkan tabel dari CSV, Excel (.xlsx), atau foto tabel (dibaca model berpenglihatan, sel ragu bertanda `?`, wajib dicocokkan sebelum disimpan).
+- **Revisi dari foto coretan dosen** (Langkah 6): foto halaman cetak -> tanda dan tulisan tangan dibaca -> dicocokkan ke subbab oleh kode (bukan LLM; tidak menebak) -> Anda memilih tanda yang dipakai -> diterapkan lewat alur perbaikan yang ada (dapat diurungkan). Belum diuji pada foto coretan asli.
 - **Tabel, grafik, dan diagram** per bab, termasuk saran AI menurut jenis penelitian.
 - **Uji statistik** langsung dari data Anda (numpy/scipy, bukan LLM): korelasi, regresi sederhana/berganda, chi-square, normalitas (Shapiro-Wilk), dan reliabilitas (Cronbach's alpha), lengkap dengan kalimat pelaporan dan tabel Bab IV.
 - **Slide sidang (.pptx)** dari naskah, **pemeriksa konsistensi sitasi**, dan **komentar pembimbing yang bisa diterapkan sebagai revisi**.
@@ -82,6 +88,10 @@ Semua rahasia hanya di berkas env yang tidak di-commit (`backend/.env`, `.env.lo
 | `SKRIPSI_SECRET_KEY` | Penandatangan token login (ganti di produksi) |
 | `SKRIPSI_OPENALEX_API_KEY` | OpenAlex mewajibkan kunci |
 | `SKRIPSI_CORE_API_KEY`, `SKRIPSI_SEMANTIC_SCHOLAR_API_KEY` | Opsional, menambah sumber dan kuota |
+| `SKRIPSI_BILLING_ENFORCED` | `true` (bawaan): fitur terkunci menurut paket. `false` membuka semua fitur untuk pengembangan lokal |
+| `SKRIPSI_QRIS_PAYLOAD` | Isi QRIS statis merchant (hasil pindai QR). Alternatif lokal: berkas `merchant/qris-payload.txt` (tidak di-commit) |
+| `SKRIPSI_QRIS_UNIQUE_CODE`, `SKRIPSI_PAYMENT_TTL_HOURS`, `SKRIPSI_PROMO_UNTIL`, `SKRIPSI_PROMO_MAX_BUYERS` | Kode unik Rp1-99 per tagihan (bawaan aktif), masa berlaku tagihan, batas promo perkenalan |
+| `SKRIPSI_USAGE_LOG` | Opsional: jalur berkas JSONL untuk mencatat token tiap panggilan LLM (angka saja), dasar menghitung biaya per hasil |
 | `SKRIPSI_POLITE_EMAIL` | Email nyata untuk Crossref/Unpaywall |
 | `SKRIPSI_ONESIGNAL_APP_ID`, `SKRIPSI_ONESIGNAL_API_KEY`, `SKRIPSI_APP_URL` | Push notification (opsional) |
 | `SKRIPSI_SMTP_HOST`, `SKRIPSI_SMTP_PORT`, `SKRIPSI_SMTP_USER`, `SKRIPSI_SMTP_PASSWORD`, `SKRIPSI_SMTP_FROM` | Email untuk lupa password dan verifikasi (opsional) |

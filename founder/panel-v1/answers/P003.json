@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "Aku pernah kapok sama ChatGPT karena referensinya ngarang, jadi DOI dicek ke Crossref itu nyambung banget sama masalahku. Rp149 ribu jauh lebih murah dari tanya-tanya harga joki olah data, dan ada coba gratis dulu jadi risikonya kecil.",
+  "objection": "Foto lembar data ujiku sering buram atau tulisan tangan susah dibaca. Kalau angkanya salah terbaca dan aku nggak teliti ngecek, hasil Bab IV-nya salah dan aku yang kena di depan dosen.",
+  "would_change_my_mind": "Kalau pas coba gratis foto lembar data asliku (tulisan tangan, agak buram) ternyata banyak salah baca dan susah dikoreksi, aku nggak jadi bayar.",
+  "price_too_cheap": 25000,
+  "price_cheap": 75000,
+  "price_expensive": 200000,
+  "price_too_expensive": 350000
+}

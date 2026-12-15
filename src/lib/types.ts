@@ -1,6 +1,6 @@
 import type { CampusTemplate } from "@/lib/templates";
 
-export type Domain = "INFORMATIKA" | "ENGLISH_EDUCATION" | "UMUM";
+export type Domain = "INFORMATIKA" | "ENGLISH_EDUCATION" | "TEKNIK_SIPIL" | "UMUM";
 export type Method = "KUANTITATIF" | "KUALITATIF" | "MIXED_METHODS" | "RND";
 export type CitationStyle = "APA_7TH" | "IEEE" | "CHICAGO" | "HARVARD";
 export type DegreeLevel = "S1" | "S2";
@@ -60,6 +60,8 @@ export interface Section {
   provider?: string;
   /** IMPORTED = tulisan pengguna (tidak ditimpa tanpa konfirmasi); GENERATED = ditulis agen. */
   origin?: SectionOrigin;
+  /** false = subbab berbentuk butir (rumusan, tujuan, saran): tidak ditambah paragraf. */
+  appendable?: boolean;
 }
 
 export type SectionOrigin = "IMPORTED" | "GENERATED";
@@ -241,7 +243,8 @@ export interface ResearchDataItem {
   content: string;
   analyzed: boolean;
   analysis: {
-    type?: "table" | "text";
+    type?: "table" | "text" | "civil";
+    kind?: string;
     rows?: number;
     themes?: Array<{ name: string; description: string; excerpts: string[] }>;
     notes?: string;
@@ -463,6 +466,7 @@ export interface ThesisProject {
 export const DOMAIN_LABEL: Record<Domain, string> = {
   INFORMATIKA: "Teknik Informatika / SI",
   ENGLISH_EDUCATION: "Pendidikan Bahasa Inggris",
+  TEKNIK_SIPIL: "Teknik Sipil",
   UMUM: "Umum (non-teknis)",
 };
 
@@ -524,4 +528,74 @@ export interface VisualProposal {
   rationale: string;
   needs_data?: boolean;
   source: "auto" | "ai";
+}
+
+export interface CivilCalculator {
+  key: string;
+  title: string;
+  purpose: string;
+  hint: string;
+  columns: Array<{ key: string; label: string; unit: string }>;
+  params: Array<{ key: string; label: string; default: string; options: string[] }>;
+}
+
+export interface CivilExtract {
+  rows: Array<Record<string, string>>;
+  unit_terbaca: string | null;
+  catatan: string;
+  unreadable_cells: number;
+  provider: string;
+}
+
+export interface CivilResult {
+  tables: Array<{ title: string; columns: string[]; rows: string[][]; note: string }>;
+  steps: string[];
+  warnings: string[];
+  summary: Record<string, number>;
+  dataId: string;
+}
+
+export interface SondirRow {
+  kedalaman: number;
+  qc: number;
+  jhp: number;
+  fr: number | null;
+}
+
+export interface SondirPoint {
+  no: string;
+  tanggal: string;
+  lokasi: string;
+  kontraktor: string;
+  batas_lapisan: number[];
+  resolusi: Record<string, number>;
+  rows: SondirRow[];
+}
+
+export interface ManuscriptFacts {
+  fields: Record<string, { nilai: string; kutipan: string; bab: string }>;
+  dibuang: string[];
+  provider: string;
+}
+
+export interface BriefFacts {
+  fields: Record<string, { nilai: string; kutipan: string; bab: string }>;
+  dibuang: string[];
+  provider: string;
+}
+
+export interface RevisionMark {
+  id: string;
+  kind: string;
+  printed: string;
+  note: string;
+  location: { section_code: string; section_title: string; paragraph: number; score: number } | null;
+  feedback: string;
+}
+
+export interface RevisionRead {
+  marks: RevisionMark[];
+  catatan: string;
+  matched: number;
+  provider: string;
 }

@@ -53,3 +53,27 @@ def test_search_endpoint_applies_rerank(client, auth, monkeypatch):
     _fake(monkeypatch, {"scores": [{"i": 1, "s": 0}, {"i": 2, "s": 3}]})
     body = client.post("/references/search", headers=auth["headers"], json={"query": "media digital motivasi"}).json()
     assert body["refs"][0]["title"] == "Judul 2" and body["irrelevant_dropped"] == 1 and "Judul 1" not in [r["title"] for r in body["refs"]]
+
+
+def test_results_focus_uses_comparison_prompt_and_five_year_window(client, auth, monkeypatch):
+    from datetime import date
+
+    from app.routers import references as ref_router
+
+    seen = {}
+
+    async def fake_search(query, domain="UMUM", limit=15, since_year=None):
+        seen["since"] = since_year
+        return {"refs": [dict(r) for r in REFS], "errors": []}
+
+    async def fake_llm(messages, tier="fast", temperature=0.0, max_tokens=900):
+        seen["system"] = messages[0]["content"]
+        return json.dumps({"scores": [{"i": 1, "s": 3}, {"i": 2, "s": 2}]}), "fake"
+
+    monkeypatch.setattr(ref_router, "search_references", fake_search)
+    monkeypatch.setattr(relevance, "llm_chat_ex", fake_llm)
+    body = client.post("/references/search", headers=auth["headers"], json={"query": "media digital motivasi", "focus": "results"}).json()
+    assert body["focus"] == "results" and seen["since"] == date.today().year - 5 and "Bab IV" in seen["system"]
+    seen.clear()
+    client.post("/references/search", headers=auth["headers"], json={"query": "media digital motivasi"})
+    assert seen["since"] == date.today().year - 10 and "Bab IV" not in seen["system"]

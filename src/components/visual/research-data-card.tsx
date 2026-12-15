@@ -9,8 +9,9 @@ import { api } from "@/lib/api";
 import { useProject } from "@/lib/store";
 import type { ResearchDataItem } from "@/lib/types";
 import { StatsTestPanel } from "@/components/visual/stats-test-panel";
-import { Database, FileUp, Plus, Sparkles, Trash2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { DataSourceButtons, hasUnreadCell } from "@/components/visual/data-source-buttons";
+import { Database, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 
 const KIND_LABEL = { table: "Tabel angka (CSV)", text: "Teks: wawancara, observasi, dokumen" } as const;
 
@@ -24,7 +25,6 @@ export function ResearchDataCard() {
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const id = project?.id;
 
   const refresh = useCallback(async () => {
@@ -49,6 +49,7 @@ export function ResearchDataCard() {
 
   const add = () =>
     run("add", async () => {
+      if (kind === "table" && hasUnreadCell(content)) throw new Error('Masih ada sel bertanda "?" (tidak terbaca dari foto). Isi dari lembar asli sebelum menyimpan.');
       await api.addData(project.id, { title: title.trim(), kind, content });
       setTitle("");
       setContent("");
@@ -112,24 +113,16 @@ export function ResearchDataCard() {
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".csv,.tsv,.txt,.md,text/plain,text/csv"
-          className="sr-only"
-          aria-label="Berkas data"
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            if (f) {
-              setContent(await f.text());
-              if (!title.trim()) setTitle(f.name.replace(/\.[^.]+$/, ""));
-            }
-            if (fileRef.current) fileRef.current.value = "";
+        <DataSourceButtons
+          disabled={busy !== null}
+          onError={(t) => setMsg({ ok: false, text: t })}
+          onLoaded={(d) => {
+            setContent(d.content);
+            setKind("table");
+            if (!title.trim()) setTitle(d.name);
+            setMsg(d.notice ? { ok: true, text: d.notice } : null);
           }}
         />
-        <Button variant="ghost" onClick={() => fileRef.current?.click()}>
-          <FileUp size={15} /> Unggah berkas
-        </Button>
         <Button onClick={add} loading={busy === "add"} disabled={busy !== null || !title.trim() || content.trim().length < 5}>
           {busy !== "add" && <Plus size={15} />} Simpan data
         </Button>
@@ -151,6 +144,9 @@ export function ResearchDataCard() {
                   {d.analysis.rows} baris diolah menjadi {d.analysis.tables?.length ?? 0} tabel (masuk Bab IV).
                 </p>
               )}
+              {d.analyzed && d.analysis.type === "civil" && (
+                <p className="mt-2 text-[13px] text-black/70">Hasil perhitungan uji laboratorium: {d.analysis.tables?.length ?? 0} tabel masuk Bab IV. Ubah angkanya lewat kartu Perhitungan uji laboratorium di bawah.</p>
+              )}
               {d.analyzed && d.analysis.type === "text" && (
                 <ul className="mt-2 space-y-1 text-[13px] text-black/70">
                   {d.analysis.themes?.map((t) => (
@@ -170,11 +166,13 @@ export function ResearchDataCard() {
                   ))}
                 </ul>
               )}
-              {d.kind === "table" && <StatsTestPanel dataId={d.id} onDone={refresh} />}
+              {d.kind === "table" && d.analysis.type !== "civil" && <StatsTestPanel dataId={d.id} onDone={refresh} />}
               <div className="mt-3 flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => analyze(d)} loading={busy === d.id} disabled={busy !== null}>
-                  {busy !== d.id && <Sparkles size={14} />} {d.analyzed ? "Olah ulang" : "Olah dengan agen"}
-                </Button>
+                {d.analysis.type !== "civil" && (
+                  <Button size="sm" onClick={() => analyze(d)} loading={busy === d.id} disabled={busy !== null}>
+                    {busy !== d.id && <Sparkles size={14} />} {d.analyzed ? "Olah ulang" : "Olah dengan agen"}
+                  </Button>
+                )}
                 <Button size="sm" variant="danger" onClick={() => remove(d)} disabled={busy !== null}>
                   <Trash2 size={14} /> Hapus
                 </Button>

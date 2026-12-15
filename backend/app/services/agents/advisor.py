@@ -60,7 +60,7 @@ def _user_prompt(thesis: Thesis, db: Session, guard: dict) -> str:
     checks = "; ".join(f"{b['label']} {b['points']}/{b['max']} ({b['detail']})" for b in guard.get("breakdown", []))
     return (
         f"Judul: {thesis.title}\n"
-        f"Metode: {thesis.research_method} · Jurusan: {thesis.domain_category} · Jenjang: {thesis.degree_level}\n"
+        f"Metode: {thesis.research_method} · Jurusan: {thesis.field} · Jenjang: {thesis.degree_level}\n"
         f"Variabel X: {thesis.variable_x or '-'} · Variabel Y: {thesis.variable_y or '-'} · Subjek: {thesis.subject or '-'}\n"
         f"Hasil pemeriksaan otomatis (fakta): {checks}\n"
         f"Penanda [DATA] belum terisi: {facts.get('placeholders', 0)}; pasangan paragraf duplikat: {facts.get('duplicate_pairs', 0)}; "

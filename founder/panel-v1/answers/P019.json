@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Saya coba gratis dulu untuk 1 set data, tapi bayar Rp149.000 dari uang saku sekitar 1,6 juta itu berat, apalagi kalau ChatGPT dan Excel gratis masih bisa saya pakai buat hitung Bab 4. Saya baru bayar kalau benar-benar buntu.",
+  "objection": "Janji uang kembali dari alat yang baru saya tidak percaya. Kalau hitungan salah dan sudah telanjur bimbingan, siapa yang jamin uangnya benar-benar balik? Dosen saya juga belum tentu terima format tabelnya.",
+  "would_change_my_mind": "Bisa saya coba gratis sampai hasil Bab IV lengkap dan bisa diekspor ke Word tanpa bayar dulu, plus ada contoh hasil nyata atau testimoni dari teman satu jurusan yang dosennya menerima.",
+  "price_too_cheap": 20000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

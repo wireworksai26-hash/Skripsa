@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Rp149 ribu itu hampir seperlima uang bulananku, padahal Excel dan ChatGPT gratis sudah bisa hitung kuat tekan atau CBR. Aku coba gratis satu set data dulu, tapi belum tentu bayar.",
+  "objection": "Rumusnya aku sudah punya di Excel dari modul praktikum, jadi yang kubayar cuma kerapian tabel. Dosenku belum tentu peduli, dan Rp149 ribu itu setara makan dua minggu.",
+  "would_change_my_mind": "Harga di bawah Rp75 ribu, atau tabel hasil gratisnya sudah persis format Bab IV kampusku dan dosen pembimbing bilang oke.",
+  "price_too_cheap": 10000,
+  "price_cheap": 35000,
+  "price_expensive": 80000,
+  "price_too_expensive": 120000
+}

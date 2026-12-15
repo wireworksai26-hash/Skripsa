@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Saya pakai yang gratis dulu. Hitungan kuat tekan atau CBR bisa saya kerjakan di Excel, atau minta ChatGPT bantu rumusnya. Rp149.000 itu hampir 5% uang saku sebulan, jadi saya coba gratis untuk 1 set data saja dan belum tentu bayar.",
+  "objection": "Rp149.000 terasa mahal untuk sesuatu yang bisa saya kerjakan sendiri di Excel. Saya juga belum yakin format tabel Bab IV-nya sama dengan yang diminta dosen pembimbing saya.",
+  "would_change_my_mind": "Kalau dosen pembimbing atau teman satu angkatan sudah memakainya dan tabelnya diterima tanpa revisi, atau kalau harganya di bawah Rp75.000 atau bisa patungan satu grup.",
+  "price_too_cheap": 25000,
+  "price_cheap": 59000,
+  "price_expensive": 100000,
+  "price_too_expensive": 175000
+}

@@ -3,7 +3,7 @@
 from app.services.llm import LLMUnavailable, extract_json, llm_chat_ex
 
 METHODS = {"KUANTITATIF", "KUALITATIF", "MIXED_METHODS", "RND"}
-DOMAINS = {"INFORMATIKA", "ENGLISH_EDUCATION", "UMUM"}
+DOMAINS = {"INFORMATIKA", "ENGLISH_EDUCATION", "UMUM", "TEKNIK_SIPIL"}
 
 SYSTEM = (
     "Kamu mengekstrak komponen penelitian dari JUDUL skripsi/tesis (bahasa Indonesia atau Inggris).\n"
@@ -18,7 +18,7 @@ SYSTEM = (
     "(mis. 'case study/studi kasus/persepsi' = KUALITATIF; 'pengaruh/hubungan/efektivitas' = KUANTITATIF; "
     "'pengembangan/development' = RND). Selain itu null.\n"
     "6. domain: INFORMATIKA (sistem informasi, perangkat lunak, AI/data), ENGLISH_EDUCATION (pengajaran bahasa Inggris), "
-    "atau UMUM.\n"
+    "TEKNIK_SIPIL (beton, tanah, struktur, transportasi, hidrologi, konstruksi), atau UMUM.\n"
     "7. note: satu kalimat bahasa Indonesia tentang apa yang kurang jelas dan perlu diperiksa pengguna (boleh kosong).\n"
     'Tanggapi HANYA JSON: {"variable_x":"","variable_y":"","subject":"","method":null,"domain":"UMUM","note":""}'
 )

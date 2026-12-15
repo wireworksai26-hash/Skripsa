@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Data skripsi saya olah-olah sendiri pakai Python/SPSS/Excel yang gratis, jadi saya belum merasa butuh bayar Rp149.000 dari uang saku yang cuma segitu. Paling saya coba yang gratis dulu, tapi belum tentu lanjut bayar.",
+  "objection": "Contoh alatnya kebanyakan beton, gradasi, CBR, bukan bidang saya. Uji statistik saya bisa sendiri, dan saya tidak yakin dosen pembimbing mau menerima hasil dari alat yang tidak dikenal.",
+  "would_change_my_mind": "Kalau uji statistik atau analisis data saya benar-benar ditangani di versi gratis dan hasilnya terbukti diterima pembimbing, atau harganya turun ke bawah Rp100.000 saat tenggat sidang sudah dekat.",
+  "price_too_cheap": 25000,
+  "price_cheap": 69000,
+  "price_expensive": 120000,
+  "price_too_expensive": 200000
+}

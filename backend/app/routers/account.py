@@ -61,7 +61,7 @@ def _export_thesis(t) -> dict:
         "thesis_id": t.thesis_id,
         "title": t.title,
         "method": t.research_method,
-        "domain": t.domain_category,
+        "domain": t.field,
         "degree_level": t.degree_level,
         "language": t.language,
         "status": t.status,

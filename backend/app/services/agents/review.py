@@ -98,7 +98,7 @@ async def examiner_review(thesis: Thesis, db: Session) -> dict:
 
     user = (
         f"Judul: {thesis.title}\n"
-        f"Metode: {thesis.research_method} · Jurusan: {thesis.domain_category} · Jenjang: {thesis.degree_level}\n"
+        f"Metode: {thesis.research_method} · Jurusan: {thesis.field} · Jenjang: {thesis.degree_level}\n"
         f"Variabel X: {thesis.variable_x or '-'} · Variabel Y: {thesis.variable_y or '-'} · Subjek/lokasi: {thesis.subject or '-'}\n"
         f"Visual di Bab IV: {len(thesis.charts_json or [])} grafik, {len(thesis.diagrams_json or [])} diagram, {len(thesis.tables)} tabel\n"
         f"Rujukan terpilih:\n{_ref_digest(thesis, db)}\n\n"

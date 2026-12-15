@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "timing",
+  "reason": "Sidang sudah dekat dan data lab saya masih tulisan tangan, jadi kalau benar bisa menghemat berhari-hari ngitung dan bikin tabel Bab IV, Rp149 ribu masih masuk. Saya coba gratis dulu, baru bayar kalau hasilnya cocok sama hitungan manual saya.",
+  "objection": "Uang saku saya cuma sekitar Rp1,8 juta sebulan, jadi Rp149 ribu terasa berat. Saya juga ragu apakah foto tulisan tangan saya terbaca benar dan apakah dosen pembimbing mau menerima format tabelnya.",
+  "would_change_my_mind": "Kalau uji coba gratis salah baca angka dari foto lembar data saya, atau rumus untuk uji yang saya pakai tidak ada, saya tidak jadi bayar.",
+  "price_too_cheap": 25000,
+  "price_cheap": 75000,
+  "price_expensive": 150000,
+  "price_too_expensive": 250000
+}

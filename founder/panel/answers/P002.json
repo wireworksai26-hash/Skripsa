@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Aku lagi di Bab 4 dan data uji beton sudah ada, jadi butuh hitungan yang bisa aku cocokkan dengan Excel. Harga Rp79.000 sekali bayar masih lebih murah dari nanya joki, dan hitung ulang tanpa batas itu yang bikin aku mau coba dulu.",
+  "objection": "Takut dosen atau kampus menganggap ini AI atau plagiat, apalagi aku pernah lihat ChatGPT ngarang referensi. Kalau tabel dan sitasinya kelihatan dari mesin, aku yang kena di sidang.",
+  "would_change_my_mind": "Kalau hasil coba gratis tidak sama dengan hitungan Excel-ku, atau kalau dosen pembimbingku bilang tabel dari tools kayak gini tidak boleh dipakai.",
+  "price_too_cheap": 15000,
+  "price_cheap": 79000,
+  "price_expensive": 150000,
+  "price_too_expensive": 200000
+}

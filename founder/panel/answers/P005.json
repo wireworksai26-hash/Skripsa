@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Saya belum pernah dengar ada teman angkatan yang pakai Skripsa dan lulus dengan hasil ini. Layanannya baru, jadi saya tidak mau bayar sebelum ada bukti dari orang yang sudah sidang, meski harganya murah.",
+  "objection": "Takut hasil hitungannya salah lalu ditolak dosen, dan saya yang harus menanggung akibatnya di bimbingan.",
+  "would_change_my_mind": "Ada teman atau senior angkatan yang sudah pakai untuk datanya sendiri dan lulus sidang dengan tabel dari sini.",
+  "price_too_cheap": 20000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

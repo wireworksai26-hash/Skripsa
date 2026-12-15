@@ -1,0 +1,96 @@
+{
+ "n": 20,
+ "seed": 773419,
+ "customer": {
+  "business": "Skripsa: alat bantu skripsi (olah data Bab IV dan sitasi terverifikasi) untuk mahasiswa Indonesia pasca-sempro",
+  "target": "Mahasiswa S1 teknik di Indonesia (Teknik Sipil dan Informatika/teknik lain) yang sudah lolos seminar proposal dan sedang mengerjakan Bab 3-4 dengan data penelitian sendiri",
+  "where": "Indonesia, online",
+  "age": [
+   21,
+   26
+  ],
+  "segments": [
+   {
+    "name": "Mahasiswa Teknik Sipil pasca-sempro (uang saku bulanan)",
+    "share": 0.35,
+    "income": [
+     1000000,
+     2000000
+    ]
+   },
+   {
+    "name": "Mahasiswa Informatika atau teknik lain pasca-sempro (uang saku bulanan)",
+    "share": 0.25,
+    "income": [
+     1200000,
+     2500000
+    ]
+   },
+   {
+    "name": "Mahasiswa yang sambil bekerja paruh waktu atau penuh",
+    "share": 0.2,
+    "income": [
+     2500000,
+     5000000
+    ]
+   },
+   {
+    "name": "Mahasiswa dengan beasiswa atau uang saku ketat",
+    "share": 0.2,
+    "income": [
+     800000,
+     1500000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Pemburu gratisan",
+    "share": 0.25,
+    "how": "Memakai ChatGPT, Gemini, dan versi gratis alat lain dulu; baru membayar kalau benar-benar buntu."
+   },
+   {
+    "name": "Dikejar tenggat",
+    "share": 0.2,
+    "how": "Tenggat pengumpulan atau jadwal sidang dekat, siap membayar kalau itu menghemat berhari-hari."
+   },
+   {
+    "name": "Takut ditolak dosen",
+    "share": 0.15,
+    "how": "Perfeksionis; paling takut angka salah atau sitasi palsu ketahuan saat bimbingan."
+   },
+   {
+    "name": "Baca ulasan dan tanya teman angkatan",
+    "share": 0.15,
+    "how": "Tidak membeli sebelum ada teman atau senior yang sudah memakai dan lulus."
+   },
+   {
+    "name": "Pernah mempertimbangkan joki",
+    "share": 0.1,
+    "how": "Pernah menanyakan harga joki atau jasa olah data; membandingkan semua pilihan dengan harga itu."
+   },
+   {
+    "name": "Hemat ketat",
+    "share": 0.15,
+    "how": "Menghitung setiap pengeluaran; lebih suka bayar sedikit per bulan daripada sekali besar."
+   }
+  ],
+  "objections": [
+   "Pakai ChatGPT atau alat gratis sudah cukup",
+   "Uang saku saya tidak cukup untuk ini",
+   "Takut dosen atau kampus menganggap ini AI atau plagiat",
+   "Takut hasil hitungannya salah lalu ditolak dosen",
+   "Foto lembar data saya buram atau tulisan tangan susah dibaca",
+   "Lebih murah minta tolong teman atau senior, atau olah sendiri di Excel atau SPSS",
+   "Tidak percaya janji uang kembali dari alat yang baru"
+  ],
+  "habits": [
+   "kamu sudah beberapa kali bimbingan dan dosen minta Bab 4 dirapikan",
+   "datamu masih berupa lembar tulisan tangan dari laboratorium atau hasil kuesioner di Excel",
+   "kamu mengobrol soal skripsi di grup WhatsApp angkatan hampir tiap hari",
+   "kamu pernah mencoba ChatGPT untuk skripsi dan menemukan referensinya tidak ada",
+   "kamu sering begadang menjelang bimbingan hari Senin"
+  ]
+ },
+ "pitch": "Skripsa: Paket Bab IV untuk mahasiswa yang sudah lolos sempro dan sedang mengolah data Bab 3-4. Kamu tetap penulisnya.\nFoto lembar data ujimu atau unggah CSV, cocokkan angka yang terbaca, lalu Skripsa menghitungnya dengan rumus tetap, bukan tebakan AI: kuat tekan beton, gradasi, Atterberg, CBR, atau uji statistik. Setiap hasil punya rumus dan contoh hitung langkah demi langkah yang bisa kamu cocokkan dengan Excel sebelum bimbingan. Tabel siap diekspor ke Word. Rujukan Bab IV jurnal asli: setiap DOI dicek ke Crossref, kutipan diambil dari abstrak.\nCoba gratis: 1 set data sampai jadi tabel, tanpa kartu. Setelah itu: Rp49.000 per jenis uji, atau Rp99.000 untuk Paket Bab IV (semua data satu proyek, hitung ulang tanpa batas sampai sidang). Harga perkenalan Rp79.000 untuk 50 pembeli pertama sampai 31 Januari 2027. Sekali bayar lewat QRIS, tanpa langganan.\nGaransi: bila hitungan salah karena rumus atau kode kami, atau sitasi gagal diverifikasi, diperbaiki gratis atau dikembalikan dalam 7 hari. Kami tidak menjanjikan dosen pasti menerima.\nSaat ini paling siap untuk Teknik Sipil dan uji statistik; jurusan lain menyusul. Dipakai lewat web di HP atau laptop."
+}

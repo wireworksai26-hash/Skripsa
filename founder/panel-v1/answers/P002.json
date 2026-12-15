@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Olah data Bab 4 itu bagian yang paling bikin pusing, dan harga joki olah data yang pernah kutanya jauh di atas Rp149 ribu. Karena ada coba gratis untuk 1 set data dan rujukannya dicek ke Crossref (beda dengan ChatGPT yang referensinya tidak ada), aku mau coba dulu, kalau hasilnya cocok dengan hitungan manual baru bayar.",
+  "objection": "Takut dosen atau kampus menganggap ini AI atau plagiat. Aku juga ragu apakah angka hasil foto lembar data terbaca benar dan apakah rumusnya sama dengan yang dipakai dosen pengujiku.",
+  "would_change_my_mind": "Kalau percobaan gratis dengan data ujiku sendiri hasilnya salah atau tidak sama dengan hitungan manualku, aku tidak jadi beli. Kalau ada penjelasan jelas bahwa hasilnya bukan teks karangan AI dan aku tetap penulisnya, aku lebih yakin.",
+  "price_too_cheap": 29000,
+  "price_cheap": 75000,
+  "price_expensive": 199000,
+  "price_too_expensive": 350000
+}

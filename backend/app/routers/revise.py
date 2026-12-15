@@ -12,6 +12,7 @@ from app.services.agents import rag, reviser
 from app.services.agents.context import context_keywords, other_texts, sections_digest
 from app.services.agents.writer import valid_word_count
 from app.services.templates import resolve_template
+from app.services import plans
 
 router = APIRouter(prefix="/theses", tags=["revise"])
 
@@ -77,6 +78,7 @@ async def revise(
     thesis: Thesis = Depends(owned_thesis),
     db: Session = Depends(get_db),
 ):
+    plans.require(thesis, "revise")
     limit_user(f"{thesis.user_id}:{thesis.thesis_id}", "revise-section", 60, 60)
     section = _find(db, thesis, section_code)
     if valid_word_count(section.content_markdown or "") < 10:
@@ -126,6 +128,7 @@ async def revise(
 
 @router.post("/{thesis_id}/sections/{section_code}/undo")
 def undo(section_code: str, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "revise")
     section = _find(db, thesis, section_code)
     last = (
         db.query(SectionVersion)

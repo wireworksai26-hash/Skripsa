@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Uang saku saya pas-pasan, jadi saya cuma mau bayar kalau sudah yakin hasilnya bisa dipakai di sidang. Janji garansi dari alat yang baru saya dengar bikin saya curiga, dan saya belum tahu dosen saya mau menerima hasil dari alat ini.",
+  "objection": "Kalau angkanya benar tapi dosen tidak mau menerima hasil dari aplikasi, Rp99.000 itu hangus. Garansi juga cuma soal salah hitung, bukan soal dosen menerima.",
+  "would_change_my_mind": "Kalau ada contoh nyata mahasiswa yang sudah dipakai di bimbingan dan dosennya tidak mempermasalahkan, atau hasil uji gratis saya cocok persis dengan Excel saya.",
+  "price_too_cheap": 10000,
+  "price_cheap": 49000,
+  "price_expensive": 99000,
+  "price_too_expensive": 150000
+}

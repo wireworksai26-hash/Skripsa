@@ -135,6 +135,8 @@ export interface ExportOptions {
   profile?: Profile | null;
   /** Sertakan bab yang belum ditulis sebagai judul kosong (kerangka). Bawaan: dilewati agar tidak ada halaman kosong. */
   includeEmpty?: boolean;
+  /** Mode lanjut setelah sempro: hanya bab ini (+ daftar pustaka) yang diekspor, tanpa sampul, halaman depan, dan daftar isi. */
+  chaptersOnly?: string[];
 }
 
 function roman(n: string): string {
@@ -353,7 +355,7 @@ export async function buildDocx(project: ThesisProject, deps: BuildDeps = {}, op
   const pageBase = { size: A4, margin: margins };
 
   /* ---------- isi: bab, subbab, visual ---------- */
-  const chapterCodes = Array.from(new Set(sections.map((s) => s.chapterCode)));
+  const chapterCodes = Array.from(new Set(sections.map((s) => s.chapterCode))).filter((c) => !opts.chaptersOnly || opts.chaptersOnly.includes(c));
   const tocEntries: Array<{ title: string; level: number }> = [];
   const bodyBlocks: Block[] = [];
 
@@ -599,21 +601,25 @@ export async function buildDocx(project: ThesisProject, deps: BuildDeps = {}, op
         { id: "TOC3", name: "toc 3", basedOn: "Normal", next: "Normal", run: { font: ps.font_family, size: pt(ps.font_size_pt) }, paragraph: { indent: { left: 880 } } },
       ],
     },
-    sections: [
-      { properties: { page: pageBase }, children: cover },
-      { properties: { page: { ...pageBase, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer }, children: front },
-      { properties: { page: { ...pageBase, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer }, children: bodyBlocks },
-    ],
+    sections: opts.chaptersOnly
+      ? [{ properties: { page: { ...pageBase, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer }, children: bodyBlocks }]
+      : [
+          { properties: { page: pageBase }, children: cover },
+          { properties: { page: { ...pageBase, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footer }, children: front },
+          { properties: { page: { ...pageBase, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footer }, children: bodyBlocks },
+        ],
   });
 
   return { blob: await Packer.toBlob(doc), figures: figures.length, tables: tables.length };
 }
 
-export async function exportDocx(project: ThesisProject, opts: ExportOptions = {}): Promise<string> {
-  const { blob } = await buildDocx(project, {}, opts);
+export function docxFileName(project: ThesisProject): string {
   const labels = LABELS[project.form.language === "en" ? "en" : "id"];
   const title = project.titles.find((t) => t.id === project.pickedTitleId)?.text ?? project.form.topic;
-  const name = `${sanitize(title) || labels.fallbackName}.docx`;
+  return `${sanitize(title) || labels.fallbackName}.docx`;
+}
+
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -622,5 +628,11 @@ export async function exportDocx(project: ThesisProject, opts: ExportOptions = {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function exportDocx(project: ThesisProject, opts: ExportOptions = {}): Promise<string> {
+  const { blob } = await buildDocx(project, {}, opts);
+  const name = docxFileName(project);
+  saveBlob(blob, name);
   return name;
 }

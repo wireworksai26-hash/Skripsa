@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from app.services.agents.quality import _CITE  # noqa: F401  (pola sitasi bersama)
 from app.services.citation import in_text_marker
+from app.services.disciplines import DISCIPLINES
 from app.services.llm import LLMUnavailable, extract_json, llm_chat_ex
 
 MAX_ITEMS = 8
@@ -203,7 +204,8 @@ async def plan_visuals(
             st["id"] = uuid4().hex[:8]
             items.append(st)
 
-    guide = GUIDE.get(ctx.get("method", ""), GUIDE["KUANTITATIF"]) + (" " + INFORMATIKA_GUIDE if ctx.get("domain") == "INFORMATIKA" else "")
+    guide = GUIDE.get(ctx.get("method", ""), GUIDE["KUANTITATIF"]) + (" " + INFORMATIKA_GUIDE if ctx.get("domain") == "INFORMATIKA" else "") + (
+        " " + DISCIPLINES["TEKNIK_SIPIL"]["visual"] if ctx.get("domain") == "TEKNIK_SIPIL" else "")
     chap_text = "\n".join(
         f"- Chapter {c['code']} {c['title']}: sections = {', '.join(c['sections'])}" + (f"\n  written so far: {c['excerpt']}" if c.get("excerpt") else "")
         for c in chapters

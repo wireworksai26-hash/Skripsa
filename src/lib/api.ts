@@ -1,4 +1,5 @@
 import type { CampusTemplate, GuidelineReport, TemplateSummary } from "@/lib/templates";
+import type { RevisionRead } from "@/lib/types";
 import type {
   AgentKind,
   AgentReview,
@@ -12,6 +13,12 @@ import type {
   WebCheckReport,
   Brief,
   ResearchDataItem,
+  CivilCalculator,
+  CivilExtract,
+  CivilResult,
+  BriefFacts,
+  ManuscriptFacts,
+  SondirPoint,
   DataColumn,
   StatTestKind,
   StatTestResult,
@@ -151,6 +158,7 @@ interface ServerSection {
   citations_json: Array<{ marker: string; reference_id: string; snippet: string }>;
   target_words: number;
   origin?: string;
+  appendable?: boolean;
 }
 
 interface ServerCitation {
@@ -271,6 +279,7 @@ const mapSection = (s: ServerSection): Section => ({
   targetWords: s.target_words,
   citations: (s.citations_json ?? []).map(mapCitation),
   origin: s.origin === "IMPORTED" ? "IMPORTED" : "GENERATED",
+  appendable: s.appendable !== false,
 });
 
 const sortSections = (rows: Section[]) =>
@@ -299,6 +308,29 @@ const mapReview = (agent: AgentKind, r: ServerReview): AgentReview => ({
   breakdown: r.breakdown,
   caps: r.caps,
 });
+
+async function uploadForData<T>(path: string, file: File): Promise<T> {
+  const form = new FormData();
+  form.append("file", file);
+  const session = readSession();
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, { method: "POST", headers: session ? { Authorization: `Bearer ${session.token}` } : {}, body: form });
+  } catch {
+    throw new ApiError(`Server tidak terjangkau di ${API_URL}.`, 0);
+  }
+  if (!res.ok) {
+    let detail = `Berkas tidak dapat dibaca (${res.status})`;
+    try {
+      const j = await res.json();
+      if (typeof j.detail === "string") detail = j.detail;
+    } catch {
+      /* bukan JSON */
+    }
+    throw new ApiError(detail, res.status);
+  }
+  return res.json();
+}
 
 interface ServerData {
   data_id: string;
@@ -719,6 +751,57 @@ export const api = {
     return { data: mapData(r.data), provider: r.provider };
   },
 
+  extractTableImage: (file: File) => uploadForData<{ content: string; rows: number; columns: number; unreadable_cells: number; catatan: string; provider: string }>("/data/extract-image", file),
+  parseSheet: (file: File) => uploadForData<{ content: string; rows: number; columns: number; sheet: string }>("/data/parse-sheet", file),
+  readRevisionPhoto: (id: string, file: File) => uploadForData<RevisionRead>(`/theses/${id}/revision/read`, file),
+  civilCalculators: () => request<CivilCalculator[]>("/civil/calculators"),
+  civilExtract: async (id: string, kind: string, file: File): Promise<CivilExtract> => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("file", file);
+    const session = readSession();
+    let res: Response;
+    try {
+      res = await fetch(`${API_URL}/theses/${id}/civil/extract`, { method: "POST", headers: session ? { Authorization: `Bearer ${session.token}` } : {}, body: form });
+    } catch {
+      throw new ApiError(`Server tidak terjangkau di ${API_URL}.`, 0);
+    }
+    if (!res.ok) {
+      let detail = `Gambar tidak dapat dibaca (${res.status})`;
+      try {
+        const j = await res.json();
+        if (typeof j.detail === "string") detail = j.detail;
+      } catch {
+        /* bukan JSON */
+      }
+      throw new ApiError(detail, res.status);
+    }
+    return res.json();
+  },
+  civilCalculate: async (
+    id: string,
+    body: { kind: string; title: string; rows: Array<Record<string, string>>; params: Record<string, string>; data_id?: string }
+  ): Promise<CivilResult> => {
+    const r = await request<{ data: ServerData; tables: Array<{ title: string; columns: string[]; rows: string[][]; note: string }>; steps: string[]; warnings: string[]; summary: Record<string, number> }>(
+      `/theses/${id}/civil/calculate`,
+      { method: "POST", body }
+    );
+    return { tables: r.tables, steps: r.steps, warnings: r.warnings, summary: r.summary, dataId: r.data.data_id };
+  },
+
+  sondirRead: (id: string, file: File) => uploadForData<{ soundings: SondirPoint[]; warnings: string[]; lokasi_pdf: string }>(`/theses/${id}/sondir/read`, file),
+  sondirCalculate: async (id: string, body: { title: string; soundings: SondirPoint[]; params: Record<string, string>; data_id?: string }): Promise<CivilResult> => {
+    const r = await request<{ data: ServerData; tables: Array<{ title: string; columns: string[]; rows: string[][]; note: string }>; steps: string[]; warnings: string[]; summary: Record<string, number> }>(
+      `/theses/${id}/sondir/calculate`,
+      { method: "POST", body }
+    );
+    return { tables: r.tables, steps: r.steps, warnings: r.warnings, summary: r.summary, dataId: r.data.data_id };
+  },
+  sondirReadNew: (file: File) => uploadForData<{ soundings: SondirPoint[]; warnings: string[]; lokasi_pdf: string }>("/sondir/read", file),
+  extractBrief: (text: string, title = "") => request<BriefFacts>("/import/extract-brief", { body: { text, title } }),
+  briefFromManuscript: (id: string) => request<BriefFacts>(`/theses/${id}/brief/extract`, { method: "POST", body: {} }),
+  manuscriptFacts: (id: string) => request<ManuscriptFacts>(`/theses/${id}/civil/context`, { method: "POST", body: {} }),
+
   updateBrief: (id: string, brief: Brief) => request(`/theses/${id}`, { method: "PATCH", body: { brief } }),
 
   slidePlan: (id: string) => request<{ slides: SlidePlanItem[]; provider: string }>(`/theses/${id}/slides/plan`, { method: "POST", body: {} }),
@@ -816,11 +899,12 @@ export const api = {
     id: string,
     query: string,
     domain: string,
-    sinceYear?: number
+    sinceYear?: number,
+    focus?: "results"
   ): Promise<{ refs: Reference[]; errors: string[] }> => {
     const found = await request<{ refs: Array<Omit<ServerCitation, "citation_id">>; errors: string[] }>(
       "/references/search",
-      { body: { query, domain, ...(sinceYear ? { since_year: sinceYear } : {}) } }
+      { body: { query, domain, ...(sinceYear ? { since_year: sinceYear } : {}), ...(focus ? { focus } : {}) } }
     );
     if (found.refs.length === 0) return { refs: [], errors: found.errors };
     const saved = await request<ServerCitation[]>(`/theses/${id}/citations`, { body: found.refs });
@@ -874,13 +958,14 @@ export const api = {
     id: string,
     code: string,
     overwrite = false,
-    extend = false
+    extend = false,
+    append = false
   ): Promise<{ content: string; citations: InlineCitation[]; provider: string }> => {
     const r = await request<{
       content_markdown: string;
       citations_json: ServerSection["citations_json"];
       provider: string;
-    }>(`/theses/${id}/sections/${encodeURIComponent(code)}/generate?${[overwrite ? "overwrite=true" : "", extend ? "extend=true" : ""].filter(Boolean).join("&")}`, { method: "POST", body: {} });
+    }>(`/theses/${id}/sections/${encodeURIComponent(code)}/generate?${[overwrite ? "overwrite=true" : "", extend ? "extend=true" : "", append ? "append=true" : ""].filter(Boolean).join("&")}`, { method: "POST", body: {} });
     return { content: r.content_markdown, citations: r.citations_json.map(mapCitation), provider: r.provider };
   },
 
@@ -944,4 +1029,42 @@ export const api = {
     });
     return AGENTS.map((a) => mapReview(a, r.reviews[a]));
   },
+};
+
+export type PlanKey = "FREE" | "BASIC" | "PREMIUM";
+
+export interface PlanPrices {
+  promo: boolean;
+  promo_until: string;
+  promo_max_buyers: number;
+  plans: Record<"BASIC" | "PREMIUM", { price: number; promo_price: number; label: string }>;
+}
+
+export interface BillingStatus {
+  plan: PlanKey;
+  label: string;
+  enforced: boolean;
+  photo_reads: number;
+  photo_limit: number;
+  pending: { payment_id: string; plan: PlanKey; amount: number } | null;
+}
+
+export interface Checkout {
+  payment_id: string;
+  plan: PlanKey;
+  base_amount: number;
+  unique_code: number;
+  amount: number;
+  promo: boolean;
+  merchant: string;
+  expires_in_hours: number;
+  qr_png: string;
+}
+
+export const billingApi = {
+  plans: () => request<PlanPrices>("/billing/plans", { auth: false }),
+  status: (thesisId: string) => request<BillingStatus>(`/theses/${thesisId}/billing`),
+  checkout: (thesisId: string, plan: "BASIC" | "PREMIUM") => request<Checkout>(`/theses/${thesisId}/billing/checkout`, { body: { plan } }),
+  sendProof: (paymentId: string, file: File) =>
+    uploadForData<{ status: string; plan: PlanKey; verified: boolean; message: string }>(`/billing/${paymentId}/proof`, file),
 };

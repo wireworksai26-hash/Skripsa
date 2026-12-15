@@ -153,6 +153,9 @@ def summary_for_writer(items) -> str:
         if a.get("type") == "text":
             lines = [f"Tema {i}. {t['name']}: {t['description']} Kutipan: " + " | ".join(t["excerpts"]) for i, t in enumerate(a.get("themes", []), 1)]
             parts.append(f"DATA PENGGUNA ({it.title}, hasil pengodean tema):\n" + "\n".join(lines))
+        elif a.get("type") == "civil":
+            lines = list(a.get("steps") or [])[:10] + [f"Catatan: {w}" for w in (a.get("warnings") or [])[:4]]
+            parts.append(f"DATA PENGGUNA ({it.title}, hasil hitung Teknik Sipil; tabelnya tercantum di bawah):\n" + "\n".join(lines))
         elif a.get("type") == "table":
             parts.append(f"DATA PENGGUNA ({it.title}): {a.get('rows', 0)} baris; tabel hasil olahnya tercantum di bawah.")
         elif it.content:

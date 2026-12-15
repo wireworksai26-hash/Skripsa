@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "Rumus tetap plus contoh hitung itu yang bikin saya berani, soalnya dosen bisa cek langkahnya sendiri dan bukan angka tebakan AI. Ada coba gratis dan garansi perbaikan, jadi saya coba dulu satu data uji, kalau cocok sama hitungan manual saya baru bayar Rp149.000.",
+  "objection": "Takut angka dari foto lembar data salah terbaca, hasilnya meleset, lalu saya ditolak dosen. Saya juga belum tahu format tabelnya diterima dosen saya atau tidak, dan kalau cuma kuat tekan beton saya bisa saja pakai Excel sendiri.",
+  "would_change_my_mind": "Contoh hasil nyata untuk satu uji (misal kuat tekan beton) yang angkanya sama persis dengan hitungan manual saya, dan format tabelnya cocok dengan panduan skripsi kampus saya.",
+  "price_too_cheap": 29000,
+  "price_cheap": 79000,
+  "price_expensive": 199000,
+  "price_too_expensive": 350000
+}

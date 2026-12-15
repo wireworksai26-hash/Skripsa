@@ -154,6 +154,7 @@ class SectionOut(BaseModel):
     target_words: int
     version_number: int
     origin: str = "GENERATED"
+    appendable: bool = True
 
 
 class SectionPatch(BaseModel):

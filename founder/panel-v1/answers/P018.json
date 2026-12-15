@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Rp149 ribu itu hampir sepersepuluh lebih uang saku sebulanku. Hitung kuat tekan atau CBR bisa aku minta ajarin senior atau olah sendiri di Excel, gratis. Paling aku coba gratis 1 set data dulu, tapi belum tentu lanjut bayar.",
+  "objection": "Aku nggak yakin dosen pembimbingku mau terima format tabel dan rumus dari alat ini, dan foto tulisan tangan lab bisa salah baca. Kalau harus kuperiksa ulang semua angka, ujung-ujungnya sama saja kayak ngitung sendiri.",
+  "would_change_my_mind": "Harga di bawah Rp75 ribu, atau bukti nyata (contoh hasil dari skripsi teknik sipil yang sudah lulus) bahwa hasil tabel Bab IV-nya diterima dosen tanpa direvisi.",
+  "price_too_cheap": 15000,
+  "price_cheap": 39000,
+  "price_expensive": 79000,
+  "price_too_expensive": 125000
+}

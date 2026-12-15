@@ -9,6 +9,7 @@ from app.core.deps import auth_required, owned_thesis
 from app.core.ratelimit import limit_user
 from app.models.models import Thesis, ThesisTable
 from app.services import stats
+from app.services import plans
 
 router = APIRouter(tags=["stats"])
 
@@ -61,6 +62,7 @@ def table_out(t: ThesisTable) -> dict:
 
 @router.post("/theses/{thesis_id}/tables", status_code=201)
 def add_table(payload: TableIn, thesis: Thesis = Depends(owned_thesis), db: Session = Depends(get_db)):
+    plans.require(thesis, "charts")
     limit_user(thesis.user_id, "table-add", 30, 60)
     if len(thesis.tables) >= MAX_TABLES_PER_THESIS:
         raise HTTPException(422, f"Maksimal {MAX_TABLES_PER_THESIS} tabel per proyek")

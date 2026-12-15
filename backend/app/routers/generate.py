@@ -10,6 +10,7 @@ from app.services.agents import rag, writer
 from app.services.agents.context import brief_for_chapter, context_keywords, mirror_fields, other_texts, results_data, section_plan, sections_digest
 from app.services.pipeline import create_job, run_pipeline, run_titles_only
 from app.services.templates import resolve_template
+from app.services import plans
 
 router = APIRouter(prefix="/theses", tags=["generate"])
 
@@ -50,11 +51,13 @@ async def generate_section(
     section_code: str,
     overwrite: bool = False,
     extend: bool = False,  # perpanjang draf yang sudah ada sampai target kata, tanpa menulis ulang dari nol
+    append: bool = False,  # tambahkan paragraf baru DI BAWAH naskah yang ada (naskah lama utuh), memakai rujukan yang belum dipakai
     thesis=Depends(owned_thesis),
     db: Session = Depends(get_db),
 ):
     from app.models.models import Citation, ThesisSection
 
+    plans.require_draft(thesis, section_code)
     limit_user(thesis.user_id, "generate-section", 20, 60)
     section = (
         db.query(ThesisSection)
@@ -63,7 +66,16 @@ async def generate_section(
     )
     if not section:
         raise HTTPException(404, "Subbab belum ada — panggil /sections/build dulu")
-    if section.origin == "IMPORTED" and (section.content_markdown or "").strip() and not overwrite:
+    if append and (extend or overwrite):
+        raise HTTPException(422, "Pilih salah satu: tambah di bawah, perpanjang, atau timpa")
+    if append:
+        from app.services.agents.structured import appendable
+
+        if writer.valid_word_count(section.content_markdown or "") < 30:
+            raise HTTPException(422, "Subbab ini belum berisi naskah untuk ditambahi. Buat subbab ini dulu.")
+        if not appendable(section.section_title, section.chapter_code):
+            raise HTTPException(422, "Subbab berbentuk butir (rumusan, tujuan, saran) tidak ditambah paragraf; gunakan Buat ulang atau sunting langsung.")
+    if section.origin == "IMPORTED" and (section.content_markdown or "").strip() and not overwrite and not append:
         raise HTTPException(409, "Subbab ini berisi tulisan Anda. Konfirmasi penimpaan (overwrite=true) bila ingin diganti draf baru.")
 
     refs_rows = (
@@ -106,7 +118,18 @@ async def generate_section(
     query = " ".join(
         p for p in (section.section_title, thesis.title, thesis.variable_x, thesis.variable_y, thesis.subject) if p
     )
-    ref_dicts = rag.retrieve(ref_dicts, query)
+    new_ref_ids: list[str] = []
+    if append:
+        # Rujukan yang belum disitasi di subbab ini didahulukan supaya rujukan baru ikut masuk ke naskah.
+        cited = {c.get("reference_id") for c in (section.citations_json or [])}
+        fresh_refs = [r for r in ref_dicts if r["citation_id"] not in cited]
+        old_refs = [r for r in ref_dicts if r["citation_id"] in cited]
+        picked = rag.retrieve(fresh_refs, query)[:4] if fresh_refs else []
+        ref_dicts = picked + rag.retrieve(old_refs, query)[: max(1, 6 - len(picked))] if old_refs or picked else []
+        new_ref_ids = [r["citation_id"] for r in picked]
+    else:
+        ref_dicts = rag.retrieve(ref_dicts, query)
+    cur_words = writer.valid_word_count(existing_text)
     draft, provider = await writer.generate_section_draft(
         section_plan(thesis.sections, section),
         {
@@ -122,6 +145,9 @@ async def generate_section(
             "results_data": results_data(thesis),
             **mirror_fields(thesis, section),
             "extend_from": existing_text if extend else "",
+            "append_to": existing_text if append else "",
+            "new_ref_ids": new_ref_ids,
+            "append_words": max(150, min(((section.target_words or 0) - cur_words) or 200, 400)) if append else 0,
         },
         ref_dicts,
         template.get("citation_style", "APA_7TH"),
@@ -133,21 +159,32 @@ async def generate_section(
     old_content = section.content_markdown
     from app.routers.revise import snapshot
 
-    snapshot(db, section, "tambah kata" if extend else "buat ulang")
-    section.content_markdown = draft["content"]
+    snapshot(db, section, "tambah paragraf" if append else "tambah kata" if extend else "buat ulang")
+    if append:
+        # Naskah lama disalin apa adanya; yang baru hanya ditempel di bawahnya.
+        section.content_markdown = f"{old_content.rstrip()}\n\n{draft['content'].strip()}"
+        merged = {c.get("reference_id"): c for c in (section.citations_json or [])}
+        for c in draft["citations"]:
+            merged.setdefault(c.get("reference_id"), c)
+        section.citations_json = list(merged.values())
+        total = writer.valid_word_count(section.content_markdown)
+    else:
+        section.content_markdown = draft["content"]
+        total = writer.valid_word_count(draft["content"])
     if extend:  # sitasi lama tetap berlaku untuk paragraf lama; tambahkan yang baru
         merged = {c.get("reference_id"): c for c in (section.citations_json or [])}
         for c in draft["citations"]:
             merged.setdefault(c.get("reference_id"), c)
         section.citations_json = [c for c in merged.values() if c.get("marker") and c["marker"] in draft["content"] or not c.get("marker")]
-    else:
+    elif not append:
         section.citations_json = draft["citations"]
     from app.services.insights import record_words
 
-    record_words(db, thesis.user_id, writer.valid_word_count(draft["content"]) - (section.word_count or 0))
-    section.word_count = writer.valid_word_count(draft["content"])
-    section.origin = "GENERATED"
-    if old_content and old_content != draft["content"]:
+    record_words(db, thesis.user_id, total - (section.word_count or 0))
+    section.word_count = total
+    if not append:  # tambah-di-bawah tidak mengubah status "tulisan Anda" pada subbab impor
+        section.origin = "GENERATED"
+    if old_content and old_content != section.content_markdown:
         section.version_number += 1
     db.commit()
 
@@ -167,6 +204,7 @@ def run_full_pipeline(
     thesis=Depends(owned_thesis),
     db: Session = Depends(get_db),
 ):
+    plans.require(thesis, "full_pipeline")
     limit_user(thesis.user_id, "pipeline-run", 3, 60)
     job = create_job(db, thesis.thesis_id)
     background.add_task(run_pipeline, job.job_id, thesis.thesis_id)

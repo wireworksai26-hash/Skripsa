@@ -9,6 +9,8 @@ import { useProject } from "@/lib/store";
 import type { ChartSeries, ChartSpec } from "@/lib/types";
 import { DiagramCard } from "@/components/visual/diagram-card";
 import { StatsCard } from "@/components/visual/stats-card";
+import { CivilCalcCard } from "@/components/visual/civil-calc-card";
+import { SondirCard } from "@/components/visual/sondir-card";
 import { ResearchDataCard } from "@/components/visual/research-data-card";
 import { VisualPlannerCard } from "@/components/visual/planner-card";
 import { TableChart } from "@/components/visual/table-chart";
@@ -103,6 +105,10 @@ export default function VisualPage() {
       {actionErr && <p className="text-[13px] text-vermillion">{actionErr}</p>}
 
       <ResearchDataCard />
+
+      <CivilCalcCard />
+
+      <SondirCard />
 
       <VisualPlannerCard />
 

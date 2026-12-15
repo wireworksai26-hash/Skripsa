@@ -8,6 +8,7 @@ from app.core.deps import owned_thesis
 from app.core.ratelimit import limit_user
 from app.schemas.schemas import ChartIn, DiagramIn
 from app.services.charts import render_chart
+from app.services import plans
 
 router = APIRouter(prefix="/theses", tags=["charts"])
 
@@ -21,6 +22,7 @@ def add_chart(
     thesis=Depends(owned_thesis),
     db: Session = Depends(get_db),
 ):
+    plans.require(thesis, "charts")
     limit_user(thesis.user_id, "charts", 60, 60)
     if not payload.series:
         return {"ok": False, "detail": "series kosong"}
@@ -56,6 +58,7 @@ def add_diagram(
     thesis=Depends(owned_thesis),
     db: Session = Depends(get_db),
 ):
+    plans.require(thesis, "charts")
     limit_user(thesis.user_id, "diagrams", 60, 60)
     if len(thesis.diagrams_json or []) >= MAX_DIAGRAMS:
         raise HTTPException(422, f"Maksimal {MAX_DIAGRAMS} diagram per skripsi")

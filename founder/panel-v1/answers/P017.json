@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Rp149.000 itu hampir 15% uang saku sebulan, dan saya biasa pakai ChatGPT/Gemini gratis sama Excel dulu. Mungkin coba gratisnya untuk 1 set data, tapi bayar? Nanti dulu.",
+  "objection": "Uang saku saya tidak cukup untuk ini. Hitungan kuat tekan atau CBR bisa saya kerjakan sendiri di Excel, dan format Bab 4 bisa dirapikan pakai template teman atau contoh skripsi kakak tingkat. Jadi apa yang saya beli beda dari yang gratis?",
+  "would_change_my_mind": "Harga di bawah Rp50.000, atau percobaan gratis yang cukup lengkap sampai bisa ekspor satu tabel Bab IV ke Word. Atau kalau dosen pembimbing saya sendiri minta pakai alat ini.",
+  "price_too_cheap": 15000,
+  "price_cheap": 35000,
+  "price_expensive": 75000,
+  "price_too_expensive": 120000
+}

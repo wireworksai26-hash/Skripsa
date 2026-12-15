@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Pill } from "@/components/ui/pill";
 import { BriefFields, briefFilled, EMPTY_BRIEF } from "@/components/wizard/brief-fields";
+import { FactsList, mergeBrief } from "@/components/wizard/manuscript-fill";
+import { api } from "@/lib/api";
 import { useProject } from "@/lib/store";
-import type { Brief } from "@/lib/types";
-import { Check, Compass } from "lucide-react";
+import type { Brief, BriefFacts } from "@/lib/types";
+import { Check, Compass, ScanText } from "lucide-react";
 import { useEffect, useState } from "react";
 
 /** Kerangka penelitian dari peneliti pada proyek yang sudah dibuat: bisa dilihat dan disunting kapan saja. */
@@ -16,6 +18,8 @@ export function BriefCard() {
   const [form, setForm] = useState<Brief>(project?.brief ?? EMPTY_BRIEF);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [facts, setFacts] = useState<BriefFacts | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
@@ -38,6 +42,23 @@ export function BriefCard() {
     }
   };
 
+  const fromManuscript = async () => {
+    setReading(true);
+    setMsg(null);
+    try {
+      const f = await api.briefFromManuscript(project.id);
+      setFacts(f);
+      setOpen(true);
+      setForm((cur) => mergeBrief(cur, f));
+      const n = Object.keys(f.fields).length;
+      setMsg({ ok: n > 0, text: n > 0 ? "Terisi dari naskah Anda (kolom yang sudah diisi tidak ditimpa). Periksa, lalu simpan." : "Tidak ada yang tertulis jelas di naskah untuk kolom ini. Isi manual." });
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "Naskah gagal dibaca" });
+    } finally {
+      setReading(false);
+    }
+  };
+
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2">
@@ -50,11 +71,21 @@ export function BriefCard() {
         Topik, fenomena, research problem, teori, dan metode yang sudah Anda temukan. Penulis mengembangkannya per bab dan tidak menggantinya.
       </p>
       {!open ? (
-        <Button className="mt-3" variant="ghost" onClick={() => setOpen(true)}>
-          {has ? "Lihat dan sunting kerangka" : "Isi kerangka penelitian"}
-        </Button>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <Button variant="ghost" onClick={() => setOpen(true)}>
+            {has ? "Lihat dan sunting kerangka" : "Isi kerangka penelitian"}
+          </Button>
+          <Button variant="ghost" onClick={fromManuscript} loading={reading}>
+            {!reading && <ScanText size={15} />} Isi dari naskah
+          </Button>
+          {msg && <span className={msg.ok ? "text-[13px] text-[#0a5f1e]" : "text-[13px] text-vermillion"}>{msg.text}</span>}
+        </div>
       ) : (
         <div className="mt-4 space-y-4">
+          <Button variant="ghost" onClick={fromManuscript} loading={reading}>
+            {!reading && <ScanText size={15} />} Isi dari naskah Bab I-III
+          </Button>
+          {facts && <FactsList facts={facts} />}
           <BriefFields value={form} onChange={(b) => (setMsg(null), setForm(b))} idPrefix="card-brief" />
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={save} loading={busy}>

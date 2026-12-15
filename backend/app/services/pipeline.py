@@ -164,6 +164,8 @@ async def run_pipeline(job_id: str, thesis_id: str) -> None:
             for section in thesis.sections:
                 if section.origin == "IMPORTED" or writer.valid_word_count(section.content_markdown or "") >= 10:
                     continue  # tulisan pengguna tidak disentuh
+                if thesis.source_mode == "EXISTING" and str(section.chapter_code) in ("1", "2", "3"):
+                    continue  # mode lanjut setelah sempro: Bab I-III milik pengguna, hanya Bab IV-V yang dibuat
                 draft, provider = await writer.generate_section_draft(
                     section_plan(thesis.sections, section),
                     {
@@ -221,7 +223,7 @@ async def run_titles_only(db: Session, thesis: Thesis) -> tuple[list[dict], str]
         "variable_y": thesis.variable_y,
         "subject": thesis.subject,
         "method": thesis.research_method,
-        "domain": thesis.domain_category,
+        "domain": thesis.field,
         "degree_level": thesis.degree_level,
         "language": thesis.language or "id",
     }

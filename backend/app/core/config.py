@@ -81,6 +81,16 @@ class Settings(BaseSettings):
             )
         return self
 
+    # Pembayaran. billing_enforced=False membuka semua fitur (hanya untuk pengembangan lokal).
+    billing_enforced: bool = True
+    qris_payload: str = ""  # isi QRIS statis merchant (hasil pindai QR); alternatif: berkas merchant/qris-payload.txt
+    qris_payload_file: str = ""
+    qris_unique_code: bool = True  # tambah Rp1-99 per tagihan agar tiap bukti bayar hanya cocok dengan satu tagihan
+    qris_expect_name: str = ""  # nama merchant yang harus tampak di bukti; kosong = diambil dari QRIS
+    payment_ttl_hours: int = 24
+    promo_until: str = "2027-01-31"
+    promo_max_buyers: int = 50
+
     # Email (reset password, verifikasi). Kosong = fitur email nonaktif.
     smtp_host: str = ""
     smtp_port: int = 587

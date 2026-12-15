@@ -342,3 +342,92 @@ def test_ensure_unique_sections_cleans_old_duplicates_keeping_the_one_with_conte
         rows = dict(c.execute(text("SELECT section_code, section_id FROM thesis_sections")).fetchall())
     assert rows["1.1"] == "b" and len(rows) == 2, "yang berisi dipertahankan"
     assert ensure_unique_sections(eng) == 0
+
+
+def test_continue_mode_pipeline_writes_only_chapters_four_and_five(client, auth, fake_llm):
+    import time
+
+    headers = auth["headers"]
+    tid = _create_existing(client, headers).json()["thesis_id"]
+    cit = client.post(f"/theses/{tid}/citations", headers=headers, json=[{"title": "Media Digital", "authors": ["Nur, A."], "publication_year": 2021, "highlighted_snippet": "Media digital meningkatkan motivasi belajar siswa."}]).json()[0]
+    client.patch(f"/theses/{tid}", headers=headers, json={"selected_ref_ids": [cit["citation_id"]]})
+    job = client.post(f"/theses/{tid}/pipeline/run", headers=headers).json()["job_id"]
+    for _ in range(150):
+        st = client.get(f"/theses/{tid}/pipeline/jobs/{job}", headers=headers).json()
+        if st["status"] in ("COMPLETED", "FAILED"):
+            break
+        time.sleep(0.1)
+    assert st["status"] == "COMPLETED", st
+    secs = client.get(f"/theses/{tid}", headers=headers).json()["sections"]
+    gen = {s["chapter_code"] for s in secs if s["origin"] == "GENERATED" and s["word_count"] > 30}
+    assert gen and gen <= {"4", "5"}, f"Bab I-III tidak boleh dibuat di mode lanjut, tetapi dibuat: {gen}"
+
+
+def _own_user(client, tag):
+    """Akun sendiri: pembatas laju per pengguna (20 pembuatan/menit) dipakai bersama bila memakai fixture auth."""
+    r = client.post("/auth/register", json={"full_name": "Uji Tambah", "email": f"append-{tag}@test.id", "password": "rahasia123", "major_name": "Pendidikan", "campus_name": "Kampus Uji"})
+    assert r.status_code in (200, 201), r.text
+    return {"headers": {"Authorization": f"Bearer {r.json()['access_token']}"}}
+
+
+def test_append_keeps_existing_text_intact_and_cites_new_references(client, fake_llm):
+    headers = _own_user(client, "a")["headers"]
+    tid = _create_existing(client, headers).json()["thesis_id"]
+    refs = client.post(f"/theses/{tid}/citations", headers=headers, json=[
+        {"title": "Media Lama", "authors": ["Lama, A."], "publication_year": 2020, "highlighted_snippet": "Media lama meningkatkan motivasi belajar siswa."},
+        {"title": "Media Baru", "authors": ["Baru, B."], "publication_year": 2024, "highlighted_snippet": "Media baru meningkatkan motivasi belajar siswa."},
+    ]).json()
+    old_id, new_id = refs[0]["citation_id"], refs[1]["citation_id"]
+    client.patch(f"/theses/{tid}", headers=headers, json={"selected_ref_ids": [old_id]})
+    # subbab disitasi ke rujukan lama saja (dibuat dulu dengan hanya rujukan lama terpilih)
+    first = client.post(f"/theses/{tid}/sections/1.1/generate?overwrite=true", headers=headers)
+    assert first.status_code == 200 and [c["reference_id"] for c in first.json()["citations_json"]] == [old_id]
+    original = first.json()["content_markdown"]
+    client.patch(f"/theses/{tid}", headers=headers, json={"selected_ref_ids": [old_id, new_id]})
+
+    r = client.post(f"/theses/{tid}/sections/1.1/generate?append=true", headers=headers)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["content_markdown"].startswith(original), "naskah lama harus utuh di bagian atas"
+    assert len(out["content_markdown"]) > len(original) + 100, "paragraf baru ditempel di bawahnya"
+    assert any(c["reference_id"] == new_id for c in out["citations_json"]), "rujukan baru ikut tersitasi dan masuk daftar"
+    after = next(s for s in client.get(f"/theses/{tid}", headers=headers).json()["sections"] if s["section_code"] == "1.1")
+    assert after["origin"] == "GENERATED"  # dibuat ulang di awal tes; status asal tidak diubah oleh tambah-di-bawah
+    # riwayat memungkinkan kembali ke naskah sebelum penambahan
+    undone = client.post(f"/theses/{tid}/sections/1.1/undo", headers=headers)
+    assert undone.status_code == 200 and undone.json()["content_markdown"] == original
+
+
+def test_append_refuses_empty_or_list_sections_and_mixed_flags(client, fake_llm):
+    headers = _own_user(client, "b")["headers"]
+    tid = _create_existing(client, headers).json()["thesis_id"]
+    cit = client.post(f"/theses/{tid}/citations", headers=headers, json=[{"title": "Media", "authors": ["X, Y."], "publication_year": 2023, "highlighted_snippet": "Media meningkatkan motivasi."}]).json()[0]
+    client.patch(f"/theses/{tid}", headers=headers, json={"selected_ref_ids": [cit["citation_id"]]})
+    assert client.post(f"/theses/{tid}/sections/1.2/generate?append=true", headers=headers).status_code == 422  # kosong
+    assert client.post(f"/theses/{tid}/sections/1.1/generate?append=true&overwrite=true", headers=headers).status_code == 422
+
+
+def test_append_on_imported_section_keeps_it_the_users_text(client, fake_llm):
+    headers = _own_user(client, "c")["headers"]
+    tid = _create_existing(client, headers).json()["thesis_id"]
+    cit = client.post(f"/theses/{tid}/citations", headers=headers, json=[{"title": "Media", "authors": ["X, Y."], "publication_year": 2023, "highlighted_snippet": "Media meningkatkan motivasi belajar siswa."}]).json()[0]
+    client.patch(f"/theses/{tid}", headers=headers, json={"selected_ref_ids": [cit["citation_id"]]})
+    before = next(s for s in client.get(f"/theses/{tid}", headers=headers).json()["sections"] if s["section_code"] == "1.1")
+    r = client.post(f"/theses/{tid}/sections/1.1/generate?append=true", headers=headers)
+    assert r.status_code == 200, r.text
+    assert r.json()["content_markdown"].startswith(before["content_markdown"])
+    after = next(s for s in client.get(f"/theses/{tid}", headers=headers).json()["sections"] if s["section_code"] == "1.1")
+    assert after["origin"] == "IMPORTED"
+
+
+def test_list_sections_are_flagged_not_appendable_so_ui_can_hide_the_button(client, fake_llm):
+    headers = _own_user(client, "d")["headers"]
+    tid = _create_existing(client, headers).json()["thesis_id"]
+    detail = client.get(f"/theses/{tid}", headers=headers).json()["sections"]
+    by_code = {s["section_code"]: s for s in detail}
+    assert by_code["1.1"]["appendable"] is True
+    assert any(s["appendable"] is False for s in detail), "rumusan/tujuan/saran ditandai tidak bisa ditambah paragraf"
+    listed = client.get(f"/theses/{tid}/sections", headers=headers).json()
+    assert {s["section_code"]: s["appendable"] for s in listed} == {c: s["appendable"] for c, s in by_code.items()}
+    saran = next(s for s in detail if "saran" in s["section_title"].lower())
+    assert saran["appendable"] is False

@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Rp149 ribu itu hampir sepersepuluh uang saku sebulan saya, dan belum ada teman angkatan atau senior yang pernah pakai terus lulus. Saya mau coba yang gratis dulu, tapi bayar nanti dulu.",
+  "objection": "Uang saku saya tidak cukup untuk ini, dan saya belum tahu ada yang sudah pakai dan hasilnya diterima dosen. Kalau Bab 4 saya dihitung sistem lalu dosen menolak, uang sudah keluar.",
+  "would_change_my_mind": "Ada teman atau senior yang sudah pakai dan Bab 4-nya lolos bimbingan, atau harganya turun ke kisaran Rp75 ribu atau bisa patungan sama teman satu angkatan.",
+  "price_too_cheap": 15000,
+  "price_cheap": 50000,
+  "price_expensive": 100000,
+  "price_too_expensive": 150000
+}

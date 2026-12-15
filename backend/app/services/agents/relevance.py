@@ -12,7 +12,16 @@ SYSTEM = (
 )
 
 
-async def rerank(topic: str, refs: list[dict]) -> tuple[list[dict], int]:
+RESULTS_SYSTEM = (
+    "Kamu menilai artikel ilmiah sebagai PEMBANDING untuk Bab IV (hasil dan pembahasan) dan Bab V (kesimpulan) sebuah skripsi. "
+    "Bab I-III sudah ditulis; yang dicari adalah penelitian terdahulu yang temuannya bisa dibandingkan dengan temuan penulis. "
+    "Skor: 3 = penelitian empiris dengan variabel/subjek/jenis uji yang sama dan melaporkan hasil, 2 = empiris dengan konteks berbeda tetapi hasilnya "
+    "bisa dibandingkan, 1 = artikel teori, tinjauan, atau metode saja (kurang cocok untuk pembahasan hasil), 0 = tidak relevan (bidang, subjek, "
+    'atau makna kata kunci berbeda). Tanggapi HANYA JSON: {"scores":[{"i":1,"s":2}]} untuk SEMUA nomor artikel.'
+)
+
+
+async def rerank(topic: str, refs: list[dict], purpose: str = "") -> tuple[list[dict], int]:
     """Kembalikan (rujukan terurut relevansi tanpa yang bernilai 0, jumlah dibuang)."""
     if len(refs) < 3:
         return refs, 0
@@ -23,7 +32,7 @@ async def rerank(topic: str, refs: list[dict]) -> tuple[list[dict], int]:
     user = f"Topik skripsi: {topic}\n\nArtikel:\n" + "\n".join(lines)
     try:
         raw, _ = await llm_chat_ex(
-            [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}], tier="fast", temperature=0.0, max_tokens=900
+            [{"role": "system", "content": RESULTS_SYSTEM if purpose == "results" else SYSTEM}, {"role": "user", "content": user}], tier="fast", temperature=0.0, max_tokens=900
         )
         data = extract_json(raw)
     except (LLMUnavailable, ValueError):

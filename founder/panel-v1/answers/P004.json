@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Rp149.000 itu hampir 8% uang saku sebulan, dan biasanya aku rapikan Bab 4 pakai Excel, ChatGPT, atau SPSS/Python yang gratis. Daftar ujinya juga kebanyakan uji teknik sipil, jadi belum tentu cocok sama data skripsiku.",
+  "objection": "Aku takut angka salah ketahuan pas bimbingan. Kalau foto lembar data salah baca satu digit, atau dosen nggak mau terima format tabel dan rumusnya, aku yang kena, bukan aplikasinya. Jaminan perbaikan gratis nggak menolong kalau sudah terlanjur dicoret dosen.",
+  "would_change_my_mind": "Coba gratis yang benar-benar menghitung data milikku sendiri sampai selesai, hasilnya cocok dengan Excel/SPSS yang kuhitung manual, dan ada contoh nyata tabel Bab IV dari skripsi yang diterima dosen. Atau harga di bawah Rp100.000.",
+  "price_too_cheap": 15000,
+  "price_cheap": 49000,
+  "price_expensive": 89000,
+  "price_too_expensive": 125000
+}

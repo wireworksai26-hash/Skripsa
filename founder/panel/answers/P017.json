@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Uang saku saya sekitar Rp1,030,000 sebulan dan biasanya habis untuk kos dan makan. Saya akan coba dulu satu set data gratis dan pakai ChatGPT atau Gemini sebelum mengeluarkan uang untuk alat seperti ini.",
+  "objection": "Angka Rp49.000 per jenis uji dan Rp99.000 untuk paket terasa mahal kalau saya harus membayar lebih dari sekali, dan saya belum yakin dosen saya akan menerima hasil dari alat ini.",
+  "would_change_my_mind": "Kalau dosen pembimbing saya secara tertulis menerima hasil hitung dari alat ini dan saya bisa membayar satu jenis uji saja sesuai kebutuhan Bab 4.",
+  "price_too_cheap": 10000,
+  "price_cheap": 25000,
+  "price_expensive": 49000,
+  "price_too_expensive": 79000
+}
