@@ -37,6 +37,17 @@ class User(Base):
 
     theses = relationship("Thesis", back_populates="owner", cascade="all, delete-orphan")
 
+    @property
+    def is_admin(self) -> bool:
+        """Superadmin = email ada di SKRIPSI_ADMIN_EMAILS. Bila email dapat diverifikasi (SMTP aktif), harus sudah terverifikasi,
+        supaya orang lain tidak bisa mengaku sebagai admin dengan mendaftar lebih dulu memakai email itu."""
+        from app.core.config import settings
+
+        allowed = {e.strip().lower() for e in settings.admin_emails.split(",") if e.strip()}
+        if (self.email or "").lower() not in allowed:
+            return False
+        return bool(self.email_verified) or not settings.smtp_host.strip()
+
 
 class Thesis(Base):
     __tablename__ = "theses"

@@ -4,9 +4,11 @@ import time
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+
+from app.core.deps import admin_required
 
 from app.core.config import settings
 from app.core.db import init_db
@@ -153,7 +155,13 @@ def healthz():
 
 
 @app.get("/health", tags=["meta"])
-async def health():
+def health():
+    """Publik dan sengaja minimal: rincian penyedia LLM dan sumber data hanya untuk superadmin (/admin/status)."""
+    return {"status": "ok", "version": app.version}
+
+
+@app.get("/admin/status", tags=["meta"])
+async def admin_status(_admin=Depends(admin_required)):
     global _health_cache, _health_cached_at
     now = time.monotonic()
     if _health_cache is not None and now - _health_cached_at < HEALTH_CACHE_SECONDS:

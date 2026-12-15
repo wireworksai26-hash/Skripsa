@@ -199,6 +199,8 @@ export interface Profile {
   logoData: string | null;
   notifyPrefs: NotifyPrefs;
   emailVerified?: boolean;
+  /** Superadmin (SKRIPSI_ADMIN_EMAILS): satu-satunya yang melihat menu Server. */
+  isAdmin?: boolean;
 }
 
 export interface NotifyPrefs {

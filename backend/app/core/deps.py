@@ -27,3 +27,9 @@ def owned_thesis(thesis_id: str, user: User = Depends(auth_required), db: Sessio
     if not thesis or thesis.user_id != user.user_id:
         raise HTTPException(404, "Proyek skripsi tidak ditemukan")
     return thesis
+
+
+def admin_required(user: User = Depends(auth_required)) -> User:
+    if not user.is_admin:
+        raise HTTPException(403, "Hanya untuk superadmin")
+    return user

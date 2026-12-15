@@ -3,12 +3,34 @@ import time
 from tests.conftest import _ensure_user
 
 
-def test_health(client):
+def test_health_is_public_but_minimal(client):
     resp = client.get("/health")
     assert resp.status_code == 200
     body = resp.json()
     assert body["status"] == "ok"
-    assert "scientific_apis" in body
+    for leaked in ("llm", "scientific_apis", "rag", "llm_mode"):
+        assert leaked not in body, "rincian infrastruktur tidak boleh terlihat publik"
+
+
+def test_admin_status_only_for_superadmin(client, auth, monkeypatch):
+    from app.core.config import settings
+
+    assert client.get("/admin/status").status_code == 401
+    assert client.get("/admin/status", headers=auth["headers"]).status_code == 403
+    assert client.get("/auth/me", headers=auth["headers"]).json()["is_admin"] is False
+    monkeypatch.setattr(settings, "admin_emails", f"lain@x.id, {auth['email'].upper()}")
+    me = client.get("/auth/me", headers=auth["headers"]).json()
+    assert me["is_admin"] is True
+    ok = client.get("/admin/status", headers=auth["headers"])
+    assert ok.status_code == 200 and "scientific_apis" in ok.json() and "llm" in ok.json()
+
+
+def test_admin_needs_verified_email_when_smtp_is_active(client, auth, monkeypatch):
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "admin_emails", auth["email"])
+    monkeypatch.setattr(settings, "smtp_host", "smtp.contoh.id")
+    assert client.get("/admin/status", headers=auth["headers"]).status_code == 403, "email belum terverifikasi"
 
 
 def test_register_login_me(client, auth):

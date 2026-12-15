@@ -88,6 +88,7 @@ Semua rahasia hanya di berkas env yang tidak di-commit (`backend/.env`, `.env.lo
 | `SKRIPSI_SECRET_KEY` | Penandatangan token login (ganti di produksi) |
 | `SKRIPSI_OPENALEX_API_KEY` | OpenAlex mewajibkan kunci |
 | `SKRIPSI_CORE_API_KEY`, `SKRIPSI_SEMANTIC_SCHOLAR_API_KEY` | Opsional, menambah sumber dan kuota |
+| `SKRIPSI_ADMIN_EMAILS` | Email superadmin, dipisah koma. Hanya mereka yang melihat menu Server dan bisa membuka `/admin/status`. Kosong = tidak ada admin |
 | `SKRIPSI_BILLING_ENFORCED` | `false` (bawaan): semua fitur terbuka tanpa paket. `true` mengunci fitur menurut paket; nyalakan setelah `SKRIPSI_QRIS_PAYLOAD` terpasang |
 | `SKRIPSI_QRIS_PAYLOAD` | Isi QRIS statis merchant (hasil pindai QR). Alternatif lokal: berkas `merchant/qris-payload.txt` (tidak di-commit) |
 | `SKRIPSI_QRIS_UNIQUE_CODE`, `SKRIPSI_PAYMENT_TTL_HOURS`, `SKRIPSI_PROMO_UNTIL`, `SKRIPSI_PROMO_MAX_BUYERS` | Kode unik Rp1-99 per tagihan (bawaan aktif), masa berlaku tagihan, batas promo perkenalan |

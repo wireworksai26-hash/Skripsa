@@ -37,6 +37,7 @@ class UserOut(BaseModel):
     logo_data: str | None = None
     notify_prefs: dict | None = None
     email_verified: bool = False
+    is_admin: bool = False
 
 
 LOGO_PREFIX = "data:image/png;base64,"

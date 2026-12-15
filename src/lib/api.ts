@@ -397,6 +397,7 @@ interface ServerProfile {
   logo_data: string | null;
   notify_prefs: Partial<NotifyPrefs> | null;
   email_verified?: boolean;
+  is_admin?: boolean;
 }
 
 const mapProfile = (u: ServerProfile): Profile => ({
@@ -409,6 +410,7 @@ const mapProfile = (u: ServerProfile): Profile => ({
   logoData: u.logo_data ?? null,
   notifyPrefs: { draft: true, review: true, reminder: true, ...(u.notify_prefs ?? {}) },
   emailVerified: u.email_verified ?? false,
+  isAdmin: u.is_admin ?? false,
 });
 
 function mapThesis(
@@ -525,7 +527,7 @@ export const api = {
       llm: { providers: Record<string, boolean>; models: Record<string, string>; routing: { fast: string[]; heavy: string[] } };
       scientific_apis: Record<string, number | string>;
       unpaywall: boolean;
-    }>("/health", { auth: false }),
+    }>("/admin/status"),
 
   createThesis: async (form: InisiasiForm, existing?: ExistingStart, brief?: Brief): Promise<ThesisProject> => {
     const t = await request<ServerThesis>("/theses", {

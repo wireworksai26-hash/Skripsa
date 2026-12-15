@@ -79,8 +79,11 @@ def test_input_bounds_are_enforced(client, auth):
     assert client.post("/rag/search", headers=headers, json={"query": "topik", "k": 21}).status_code == 422
 
 
-def test_health_is_cached(client, monkeypatch):
+def test_health_is_cached(client, auth, monkeypatch):
     from app import main
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "admin_emails", auth["email"])
 
     main._health_cache = None
     main._health_cached_at = 0.0
@@ -91,8 +94,8 @@ def test_health_is_cached(client, monkeypatch):
         return {"Crossref": 200}
 
     monkeypatch.setattr(main, "_probe_scientific_apis", fake_probe)
-    assert client.get("/health").status_code == 200
-    assert client.get("/health").status_code == 200
+    assert client.get("/admin/status", headers=auth["headers"]).status_code == 200
+    assert client.get("/admin/status", headers=auth["headers"]).status_code == 200
     assert calls["n"] == 1
 
 

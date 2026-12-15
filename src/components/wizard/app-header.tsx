@@ -3,7 +3,7 @@
 import { askConfirm } from "@/components/ui/confirm";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
-import { useAuth, useProject } from "@/lib/store";
+import { useAuth, useProfile, useProject } from "@/lib/store";
 import { METHOD_LABEL } from "@/lib/types";
 import { countWords } from "@/lib/utils";
 import { BookMarked, FilePlus2, History, LogOut, MoreVertical, Server, Trash2, UserRound, Wallet } from "lucide-react";
@@ -22,11 +22,17 @@ export function AppHeader() {
   const closeProject = useProject((s) => s.closeProject);
   const deleteProject = useProject((s) => s.deleteProject);
   const session = useAuth((s) => s.session);
+  const isAdmin = useProfile((s) => s.profile?.isAdmin === true);
+  const loadProfile = useProfile((s) => s.load);
   const signOut = useAuth((s) => s.signOut);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (session) loadProfile().catch(() => undefined);
+  }, [session, loadProfile]);
 
   const total = project ? project.sections.reduce((a, s) => a + countWords(s.content), 0) : 0;
   const summary = project ? `${METHOD_LABEL[project.form.method]} · ${total} kata draf · ${project.selectedRefIds.length} rujukan` : "Belum ada proyek aktif";
@@ -106,10 +112,12 @@ export function AppHeader() {
 
             {/* Layar lebar: semua aksi sebaris */}
             <div className="hidden items-center gap-1 sm:flex">
-              <Button variant="text" size="sm" onClick={() => setSettingsOpen(true)} aria-label="Status server">
-                <Server size={16} />
-                <span className="hidden md:inline">Server</span>
-              </Button>
+              {isAdmin && (
+                <Button variant="text" size="sm" onClick={() => setSettingsOpen(true)} aria-label="Status server">
+                  <Server size={16} />
+                  <span className="hidden md:inline">Server</span>
+                </Button>
+              )}
               {project && (
                 <>
                   <Button variant="text" size="sm" onClick={onNew} aria-label="Proyek baru">
@@ -142,9 +150,11 @@ export function AppHeader() {
               </button>
               {menuOpen && (
                 <div className="absolute right-0 top-11 z-50 w-56 rounded-card border border-hairline bg-white p-1.5 shadow-lg" role="menu">
-                  <button className={menuItem} role="menuitem" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
-                    <Server size={16} /> Status server
-                  </button>
+                  {isAdmin && (
+                    <button className={menuItem} role="menuitem" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }}>
+                      <Server size={16} /> Status server
+                    </button>
+                  )}
                   {project && (
                     <>
                       <button className={menuItem} role="menuitem" onClick={onNew}>
@@ -167,7 +177,7 @@ export function AppHeader() {
         </div>
         <p className="truncate border-t border-hairline/60 px-3 py-1 text-[12px] text-black/50 lg:hidden">{error ?? summary}</p>
       </header>
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      {isAdmin && <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />}
     </>
   );
 }

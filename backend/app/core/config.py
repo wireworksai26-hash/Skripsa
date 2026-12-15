@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     secret_key: str = ""
     token_ttl_minutes: int = 60 * 24 * 7
     environment: str = "development"
+    admin_emails: str = ""  # superadmin: email dipisah koma; hanya mereka yang melihat status server
 
     nim_base_url: str = "https://integrate.api.nvidia.com/v1"
     nim_api_key: str = ""
