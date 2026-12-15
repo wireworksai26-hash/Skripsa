@@ -81,8 +81,8 @@ class Settings(BaseSettings):
             )
         return self
 
-    # Pembayaran. billing_enforced=False membuka semua fitur (hanya untuk pengembangan lokal).
-    billing_enforced: bool = True
+    # Pembayaran. False (bawaan) = semua fitur terbuka tanpa paket; set SKRIPSI_BILLING_ENFORCED=true saat QRIS merchant sudah dipasang.
+    billing_enforced: bool = False
     qris_payload: str = ""  # isi QRIS statis merchant (hasil pindai QR); alternatif: berkas merchant/qris-payload.txt
     qris_payload_file: str = ""
     qris_unique_code: bool = True  # tambah Rp1-99 per tagihan agar tiap bukti bayar hanya cocok dengan satu tagihan
